@@ -1,0 +1,243 @@
+(() => {
+  'use strict';
+  const icons = {
+    brand:'<path d="M12 28V15c-5 .5-8-2.5-8-7 5-.7 8 1.6 8 6 0-7 4-11 11-10 .8 6.4-3.3 11.4-11 11"/><path d="M7 10c2 1 3.6 2.6 5 5m7-6c-2 1.6-4.4 3.6-7 6"/>',
+    today:'<path d="M8 3.5v3m8-3v3M4.5 9.5h15M7 5h10c1.8 0 2.8 1 2.8 2.8v10.3c0 1.8-1 2.9-2.8 2.9H7c-1.8 0-2.8-1.1-2.8-2.9V7.8C4.2 6 5.2 5 7 5Z"/><path d="m9 15 2 2 4-4"/>',
+    tasks:'<path d="m4 6 1.4 1.5L8 4.8M11 6h9M4 12l1.4 1.5L8 10.8M11 12h9M4 18l1.4 1.5L8 16.8M11 18h7"/>',
+    placeholder:'<path d="M8 3.5H6c-1.8 0-2.5.9-2.5 2.5v2m12-4.5h2c1.8 0 2.5.9 2.5 2.5v2M3.5 16v2c0 1.8.9 2.5 2.5 2.5h2m12.5-4.5v2c0 1.8-.9 2.5-2.5 2.5h-2M9 12h6m-3-3v6"/>',
+    growth:'<path d="M4 20h16M6 16v-3m6 3V8m6 8V4"/><path d="m4 8 5-4 4 1 5-3"/>',
+    settings:'<path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/>',
+    more:'<circle cx="5" cy="12" r=".7"/><circle cx="12" cy="12" r=".7"/><circle cx="19" cy="12" r=".7"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    'arrow-right':'<path d="M4.5 12h14m-5-5 5.5 5-5.5 5"/>',
+    chevron:'<path d="m9 6 6 6-6 6"/>',
+    down:'<path d="m6 9 6 6 6-6"/>',
+    left:'<path d="m15 6-6 6 6 6"/>',
+    close:'<path d="m6.5 6.5 11 11m0-11-11 11"/>',
+    check:'<path d="m5.5 12 4.3 4.4L18.5 7.5"/>',
+    spark:'<path d="M12 3c.6 5.7 2.8 8 8 9-5.2.8-7.4 3-8 9-.7-6-2.9-8.2-8-9 5.1-1 7.3-3.3 8-9Z"/>',
+    flag:'<path d="M6 21V4m0 0c4-3 7.3 3 12 0v9c-4.7 3-8-3-12 0"/>',
+    leaf:'<path d="M5 18C1 10 8 4 20 4c0 12-6 18-13 14m-3 3c3-5 6.5-8.5 11-12"/>',
+    edit:'<path d="m14.5 4.5 5 5M4 20l1.3-5.2L16.1 4c.9-.9 2.3-.8 3.2.1l.6.6c.9.9 1 2.3.1 3.2L9.2 18.7 4 20Z"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/>',
+    shield:'<path d="M12 3 4.5 6v6c0 4.4 3 7.4 7.5 9 4.5-1.6 7.5-4.6 7.5-9V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-5"/>',
+    moon:'<path d="M19.5 15.2A8.3 8.3 0 0 1 8.8 4.5 8.4 8.4 0 1 0 19.5 15.2Z"/>',
+    sun:'<circle cx="12" cy="12" r="3.8"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+    system:'<rect x="3" y="4.5" width="18" height="12" rx="2.5"/><path d="M8 20h8m-4-3.5V20"/>',
+    trash:'<path d="M4.5 7h15M9 7V4h6v3M6.5 7l.7 12c.1 1.1.7 1.5 1.8 1.5h6c1.1 0 1.7-.4 1.8-1.5l.7-12M10 11v5m4-5v5"/>',
+    heart:'<path d="M12 20C7 16.8 3.5 13.4 3.5 9.7c0-5.5 6.1-7 8.5-2.6 2.4-4.4 8.5-2.9 8.5 2.6 0 3.7-3.5 7.1-8.5 10.3Z"/>',
+    book:'<path d="M12 6c-3-2.2-6-2.2-9-.8V19c3-1.4 6-1.4 9 .8 3-2.2 6-2.2 9-.8V5.2c-3-1.4-6-1.4-9 .8Zm0 0v13.8"/>',
+    badge:'<path d="m12 3 3 1.5 3.4.6.6 3.4 1.5 3-1.5 3-.6 3.4-3.4.6-3 1.5-3-1.5-3.4-.6-.6-3.4-1.5-3 1.5-3 .6-3.4L9 4.5 12 3Z"/><path d="m8.5 11.8 2.3 2.5 4.7-5"/>',
+  };
+  const icon = (name) => `<svg viewBox="${name === 'brand' ? '0 0 28 32' : '0 0 24 24'}" aria-hidden="true" focusable="false">${icons[name] || icons.spark}</svg>`;
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const today = '2026-11-26';
+  const tomorrow = '2026-11-27';
+  const categories = ['Craft','Knowledge','Vitality','Creativity','Balance'];
+  const initialTasks = [
+    {id:'t1',title:'Shape the story for my portfolio',notes:'Start with the problem, then the process. One honest first draft is enough.',category:'Craft',due:today,priority:'high',estimate:45,xp:35,done:false},
+    {id:'t2',title:'Read a chapter of The Creative Act',notes:'A little inspiration, away from the screen.',category:'Knowledge',due:today,priority:'normal',estimate:20,xp:20,done:false},
+    {id:'t3',title:'Get outside for a little walk',notes:'No distance to hit. Just some fresh air.',category:'Vitality',due:today,priority:'normal',estimate:20,xp:20,done:false},
+    {id:'t4',title:'Make one small improvement to my website',notes:'Choose one thing and let that be enough for today.',category:'Craft',due:today,priority:'high',estimate:30,xp:30,done:false},
+    {id:'t5',title:'Clear a little space on my desk',notes:'A clearer corner for tomorrow.',category:'Balance',due:today,priority:'normal',estimate:10,xp:15,done:false},
+    {id:'t6',title:'Save three ideas in my sketchbook',notes:'They do not have to be good ideas yet.',category:'Creativity',due:today,priority:'normal',estimate:20,xp:20,done:false},
+    {id:'t7',title:'Finish the API security lesson',notes:'Take notes on the parts I want to try.',category:'Knowledge',due:tomorrow,priority:'high',estimate:45,xp:35,done:false},
+    {id:'t8',title:'Sketch something just for fun',notes:'No outcome needed.',category:'Creativity',due:'',priority:'normal',estimate:20,xp:20,done:false},
+    {id:'t9',title:'Five minutes of quiet before the day',notes:'A calm start counts too.',category:'Balance',due:today,priority:'normal',estimate:10,xp:10,done:true},
+    {id:'t10',title:'Plan one thing that matters today',notes:'Choose a direction, not a whole new life.',category:'Craft',due:today,priority:'normal',estimate:20,xp:20,done:true},
+    {id:'t11',title:'Water the plants',notes:'A little care for the space around me.',category:'Balance',due:today,priority:'normal',estimate:10,xp:10,done:true},
+  ];
+  const storeKey = 'grownkin-ui-demo-v1';
+  const base = {tasks:initialTasks,xp:420,name:'Clover',theme:'green',mode:'light',reducedMotion:false,reflection:''};
+  let stored;
+  try { stored = JSON.parse(localStorage.getItem(storeKey)); } catch { stored = null; }
+  const state = Object.assign({}, base, stored && Array.isArray(stored.tasks) ? stored : {}, {page:'today',todayFilter:'all',taskFilter:'all',category:'all',search:'',completedOpen:true,week:0,floatCollapsed:false});
+  if (!['green','lavender','peach'].includes(state.theme)) state.theme='green';
+  if (!['light','dark','system'].includes(state.mode)) state.mode='light';
+  const main = document.getElementById('main');
+  const dialogs = [...document.querySelectorAll('dialog')];
+  const taskDialog = document.getElementById('task-dialog');
+  const taskForm = document.getElementById('task-form');
+  const pending = new Set();
+  let editingId = null;
+  let returnFocus = null;
+  let toastTimer;
+  let undoAction;
+  let tourStep = 0;
+  const persist = () => { try { localStorage.setItem(storeKey, JSON.stringify({tasks:state.tasks,xp:state.xp,name:state.name,theme:state.theme,mode:state.mode,reducedMotion:state.reducedMotion,reflection:state.reflection})); } catch { /* Demo remains usable without local storage. */ } };
+  const labelDate = value => value === today ? 'Today' : value === tomorrow ? 'Tomorrow' : value ? new Intl.DateTimeFormat('en',{month:'short',day:'numeric'}).format(new Date(value+'T12:00:00')) : 'Whenever you like';
+  const applyTheme = () => { document.documentElement.dataset.theme=state.theme; document.documentElement.dataset.mode=state.mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : state.mode; document.documentElement.dataset.reducedMotion=String(state.reducedMotion); };
+  const fillIcons = root => root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML=icon(el.dataset.icon); });
+  const addButton = () => `<button class="primary-button" type="button" data-add>${icon('plus')}<span class="button-label">Add task</span></button>`;
+  const header = (eyebrow,title,description,action='') => `<header class="page-header"><div class="page-heading-copy"><p class="eyebrow">${eyebrow}</p><h1 tabindex="-1">${title}</h1><p class="page-subtitle">${description}</p></div>${action}</header>`;
+  const categoryLabel = category => `<span class="category-label"><span class="category-dot ${escape(category.toLowerCase())}"></span>${escape(category)}</span>`;
+  const navItems = [{page:'today',label:'Today',icon:'today'},{page:'tasks',label:'All tasks',icon:'tasks'},{page:'pet',label:'My pet',icon:'placeholder'},{page:'growth',label:'Growth',icon:'growth'}];
+  function renderNav() {
+    document.getElementById('desktop-nav').innerHTML = navItems.map(item => `<button type="button" class="nav-item" data-page="${item.page}" ${state.page === item.page ? 'aria-current="page"' : ''}>${icon(item.icon)}<span class="nav-label">${item.label}</span>${item.page === 'today' ? `<span class="nav-count">${state.tasks.filter(t => !t.done && t.due === today).length}</span>` : ''}</button>`).join('');
+    document.getElementById('bottom-nav').innerHTML = navItems.map(item => `<button type="button" data-page="${item.page}" ${state.page === item.page ? 'aria-current="page"' : ''}><span>${icon(item.icon)}</span><span>${item.page === 'tasks' ? 'Tasks' : item.label}</span></button>`).join('');
+    document.querySelector('.sidebar-footer [data-page="settings"]').setAttribute('aria-current',state.page === 'settings' ? 'page' : 'false');
+  }
+  function renderFloat() {
+    document.getElementById('floating-pet').innerHTML = state.page === 'pet' ? '' : `<div class="pet-float ${state.floatCollapsed ? 'collapsed' : ''}"><button class="float-open" type="button" data-page="pet" aria-label="Open ${escape(state.name)}'s companion page"><span class="mini-placeholder">${icon('placeholder')}</span><span class="float-copy"><strong>${escape(state.name)}'s corner</strong><span>Level 3 · Growing with you</span><small>Say a little hello ${icon('arrow-right')}</small></span></button>${state.floatCollapsed ? '' : `<button type="button" class="float-collapse" data-collapse aria-label="Collapse companion shortcut"><span>${icon('close')}</span></button>`}</div>`;
+  }
+  function taskRow(task) {
+    const busy=pending.has(task.id);
+    return `<article class="task-row ${task.done ? 'is-done' : ''} ${busy ? 'is-pending' : ''}" ${busy ? 'aria-busy="true"' : ''} data-task-row="${escape(task.id)}"><label class="complete-control"><input type="checkbox" class="task-checkbox" data-complete="${escape(task.id)}" aria-label="${task.done ? 'Reopen' : 'Complete'} ${escape(task.title)}" ${task.done ? 'checked' : ''} ${busy ? 'disabled' : ''}>${icon('check')}</label><div class="task-main"><button type="button" class="task-title-button" data-edit="${escape(task.id)}">${escape(task.title)}</button><div class="task-meta">${categoryLabel(task.category)}<span class="meta-separator"></span><span ${task.due && task.due < today && !task.done ? 'class="overdue"' : ''}>${labelDate(task.due)}</span><span class="meta-separator duration-divider"></span><span class="duration-meta">${task.estimate} min</span>${task.priority === 'high' && !task.done ? `<span class="focus-label">${icon('flag')} In focus</span>` : ''}</div></div><span class="task-xp">${icon('spark')}${task.done ? '' : '+'}${task.xp} XP</span><button type="button" class="icon-button task-open" data-edit="${escape(task.id)}" aria-label="Edit ${escape(task.title)}">${icon('chevron')}</button></article>`;
+  }
+  function empty(title='A little breathing room.',description='Nothing here right now. Add a small step whenever you are ready.') {
+    return `<div class="empty-state"><span>${icon('leaf')}</span><h3>${title}</h3><p>${description}</p><button class="text-button" type="button" data-add>${icon('plus')}Add a little step</button></div>`;
+  }
+  function renderToday() {
+    const tasks=state.tasks.filter(task => task.due === today);
+    const done=tasks.filter(task => task.done);
+    let active=tasks.filter(task => !task.done);
+    const focus=active.filter(task => task.priority === 'high');
+    if(state.todayFilter==='focus') active=focus;
+    if(state.todayFilter==='little') active=active.filter(task => task.priority!=='high');
+    const percent=tasks.length ? done.length/tasks.length : 0;
+    return `${header('THURSDAY, NOVEMBER 26','Let’s make today<br class="desktop-break"> a good one, Alex.','No need to do it all. Just a little of what matters.',addButton())}<section class="summary-strip" aria-label="Your progress today"><div class="summary-progress"><div class="progress-ring"><svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="29"/><circle cx="35" cy="35" r="29" stroke-dasharray="${percent*182.22} 182.22"/></svg><span class="ring-center">${done.length}/${tasks.length}</span></div><div><p class="summary-label">YOUR PACE TODAY</p><p class="summary-value">${done.length} little win${done.length===1?'':'s'} so far.</p><p class="summary-caption">Every step is a reason to feel good.</p></div></div><div class="summary-note"><span class="summary-note-icon">${icon('spark')}</span><div><p class="summary-value">A little growth, a little joy.</p><p class="summary-caption">${done.reduce((sum,t)=>sum+t.xp,0)} XP collected today. All at your own pace.</p></div></div></section><section aria-labelledby="today-tasks-title"><div class="list-heading"><div class="list-heading-left"><h3 id="today-tasks-title">Your next steps</h3><span class="subtle-count">${tasks.length-done.length}</span></div><button type="button" class="text-button" data-page="tasks">View all ${icon('arrow-right')}</button></div><div class="segmented-row" style="margin-bottom:15px" aria-label="Filter today's tasks"><button class="filter-chip ${state.todayFilter==='all'?'active':''}" type="button" data-today-filter="all" aria-pressed="${state.todayFilter==='all'}">All steps</button><button class="filter-chip ${state.todayFilter==='focus'?'active':''}" type="button" data-today-filter="focus" aria-pressed="${state.todayFilter==='focus'}">${icon('flag')}In focus <span>${focus.length}</span></button><button class="filter-chip ${state.todayFilter==='little'?'active':''}" type="button" data-today-filter="little" aria-pressed="${state.todayFilter==='little'}">Little things</button></div><div class="task-list">${active.length ? active.map(taskRow).join('') : empty(state.todayFilter==='all'?'A little room to breathe.':'Nothing in this corner yet.','You can add a new step, or simply enjoy a little pause.')}</div></section><section class="completed-heading"><button type="button" class="section-toggle" data-toggle-completed aria-expanded="${state.completedOpen}">${icon('down')}A little already done <span class="subtle-count">${done.length}</span></button>${state.completedOpen && done.length ? `<div class="completed-list">${done.map(taskRow).join('')}</div>` : ''}</section>`;
+  }
+  function getFilteredTasks() {
+    return state.tasks.filter(task => (state.taskFilter==='all' || (state.taskFilter==='active' ? !task.done : task.done)) && (state.category==='all' || task.category===state.category) && (task.title+' '+task.notes).toLowerCase().includes(state.search.toLowerCase()));
+  }
+  function renderTaskGroups() {
+    const tasks=getFilteredTasks();
+    if(!tasks.length) return empty('No steps found.','Try a different search, or make room for a new little step.');
+    const groups=[['Today',t=>t.due===today],['Tomorrow',t=>t.due===tomorrow],['Another day',t=>t.due && t.due!==today && t.due!==tomorrow],['Whenever you like',t=>!t.due]];
+    return groups.map(([label,filter])=>{const items=tasks.filter(filter);return items.length?`<section class="task-group"><h3 class="group-label">${label}<span class="subtle-count">${items.length}</span></h3><div class="task-list">${items.map(taskRow).join('')}</div></section>`:'';}).join('');
+  }
+  function renderTasks() {
+    return `${header('A PLACE FOR EVERY STEP','Everything, in its own time.','A clear space for the things you want to do.',addButton())}<div class="task-tools"><label class="search-field"><span class="sr-only">Search your tasks</span>${icon('search')}<input id="task-search" type="search" placeholder="Find a little step…" value="${escape(state.search)}" autocomplete="off"></label><label><span class="sr-only">Filter by category</span><select id="category-filter"><option value="all">All categories</option>${categories.map(c=>`<option ${state.category===c?'selected':''}>${c}</option>`).join('')}</select></label></div><div class="all-filter-bar"><div class="segmented-row" aria-label="Task status">${[['all','All steps'],['active','To do'],['done','Completed']].map(([value,label])=>`<button type="button" class="filter-chip ${state.taskFilter===value?'active':''}" data-task-filter="${value}" aria-pressed="${state.taskFilter===value}">${label}</button>`).join('')}</div><span class="summary-caption" id="task-results-count">${getFilteredTasks().length} steps in your space</span></div><div id="task-groups">${renderTaskGroups()}</div>`;
+  }
+  function renderPet() {
+    const xp=Math.max(0,state.xp);
+    const level=xp>=600?4:3;
+    const next=xp>=600?1000:600;
+    return `${header('YOUR LITTLE CORNER','Room for a little companion.','Growing with your real life. One kind little step at a time.')}<div class="pet-layout"><section aria-label="Your companion"><div class="habitat"><span class="habitat-speck one"></span><span class="habitat-speck two"></span><span class="habitat-speck three"></span><div class="habitat-placeholder"><div class="large-placeholder">${icon('placeholder')}</div><p class="placeholder-label">Pet placeholder</p></div><p class="habitat-note">A little someone will call this corner home.</p></div><div class="pet-name-row"><h2>${escape(state.name)}</h2><button type="button" class="icon-button" data-rename aria-label="Rename ${escape(state.name)}">${icon('edit')}</button></div><p class="pet-level">Sprout companion <span aria-hidden="true">·</span> Level ${level}</p><div class="xp-summary"><div class="xp-label"><strong>${xp} XP collected</strong><span>${next} XP to the next chapter</span></div><div class="progress-track" role="progressbar" aria-label="Companion progress" aria-valuemin="0" aria-valuemax="${next}" aria-valuenow="${Math.min(xp,next)}"><div class="progress-fill" style="width:${Math.min(xp/next*100,100)}%"></div></div><p class="xp-next">${Math.max(0,next-xp)} more XP until level ${level+1}. There’s no hurry.</p></div></section><aside class="pet-aside"><p class="eyebrow">A FRIEND ALONG THE WAY</p><h3>Your progress.<br>A little more visible.</h3><p>Your companion grows with the things you do in the real world. A little reminder that your effort counts.</p><div class="pet-principle">${icon('heart')}<span>No missed-day penalties.<br>Rest is part of growing, too.</span></div><div class="pet-principle">${icon('shield')}<span>Your own little world.<br>Private, unless you choose otherwise.</span></div></aside></div><section class="milestone-section"><h3>A few little milestones</h3><div class="milestones"><div class="milestone"><span class="milestone-icon">${icon('leaf')}</span><div><strong>The first step</strong><p>Your first little win</p></div></div><div class="milestone"><span class="milestone-icon">${icon('badge')}</span><div><strong>A little momentum</strong><p>Ten meaningful moments</p></div></div><div class="milestone locked"><span class="milestone-icon">${icon('spark')}</span><div><strong>A new chapter</strong><p>Something to grow into</p></div></div></div></section>`;
+  }
+  function renderGrowth() {
+    const done=state.tasks.filter(t=>t.done && t.due===today);
+    const values=state.week===0?[2,3,2,done.length,0,0,0]:[1,3,0,2,2,1,0];
+    const total=values.reduce((sum,n)=>sum+n,0);
+    const weekXP=state.week===0?180+done.reduce((sum,t)=>sum+t.xp,0):195;
+    const weekControl=`<div class="week-control" aria-label="Select journal week"><button class="icon-button" type="button" data-week="-1" aria-label="Previous week" ${state.week===-1?'disabled':''}>${icon('left')}</button><span>${state.week===0?'Nov 23 – 29':'Nov 16 – 22'}</span><button class="icon-button" type="button" data-week="0" aria-label="Current week" ${state.week===0?'disabled':''}>${icon('chevron')}</button></div>`;
+    return `${header('YOUR GROWTH JOURNAL','Look at how far you’ve come.','Real moments, small milestones. A story that’s yours.',weekControl)}<section class="journal-stats" aria-label="This week's growth"><div class="journal-stat"><strong>${total}<small>little wins</small></strong><p>Meaningful things you did</p></div><div class="journal-stat"><strong>${weekXP}<small>XP collected</small></strong><p>Little bits of growth</p></div><div class="journal-stat"><strong>${values.filter(v=>v>0).length}<small>active days</small></strong><p>Days you made a little room</p></div></section><figure class="growth-chart" aria-label="Completed tasks this week: ${['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].map((day,i)=>day+' '+values[i]).join(', ')}"><div class="chart-heading"><h3>Little steps through the week</h3><p><span class="chart-legend"></span>Completed steps</p></div><div class="chart-bars">${values.map((n,i)=>`<div class="chart-column"><span class="chart-value">${n||'·'}</span><span class="chart-bar ${i===3&&state.week===0?'current':''}" style="height:${n ? 17+n*23 : 3}px" aria-hidden="true"></span></div>`).join('')}</div><div class="chart-days">${['M','T','W','T','F','S','S'].map((day,i)=>`<span class="${i===3&&state.week===0?'current':''}">${day}${i===3&&state.week===0?' <span class="sr-only">Today</span>':''}</span>`).join('')}</div><figcaption class="chart-caption">Every week has its own rhythm. A quieter day is still part of the story.</figcaption></figure><div class="growth-bottom"><section><h3>Where you made room</h3>${[['Craft',40],['Knowledge',25],['Balance',20],['Vitality',15]].map(([category,amount])=>`<div class="category-progress">${categoryLabel(category)}<div class="progress-track"><div class="progress-fill" style="width:${amount}%"></div></div><strong>${amount}%</strong></div>`).join('')}</section><section class="reflection-note"><p class="eyebrow">A MOMENT TO YOURSELF</p><h3>What felt good this week?</h3><label><span class="sr-only">Your personal weekly reflection</span><textarea id="reflection" maxlength="1000" placeholder="A small win, a quiet moment, something you learned…">${escape(state.reflection)}</textarea></label><button class="text-button" type="button" data-save-reflection>Keep this thought ${icon('arrow-right')}</button></section></div>`;
+  }
+  function renderSettings() {
+    return `${header('YOUR SPACE, YOUR PACE','Make yourself at home.','A few little choices to make this space feel like you.')}<div class="settings-container"><div class="settings-profile"><span class="avatar">A</span><div><strong>Alex Morgan</strong><p>alex@example.com <span aria-hidden="true">·</span> Demo profile</p></div></div><section class="settings-section"><h3>A color that feels like you</h3><p class="settings-description">A little change of scenery, whenever you like.</p><div class="theme-options" aria-label="Choose your color theme">${[['green','Forest','#719476'],['lavender','Lavender','#b299c8'],['peach','Peach','#dda685']].map(([theme,label,color])=>`<button type="button" class="theme-option" data-theme-choice="${theme}" aria-pressed="${state.theme===theme}"><span class="theme-swatch" style="--swatch:${color}"></span>${label}${state.theme===theme?icon('check'):''}</button>`).join('')}</div></section><section class="settings-section"><h3>Settle in</h3><div class="setting-row"><div><h3>Light, dark, or a little of both</h3><p>Choose your lighting. System follows your device.</p></div><div class="mode-options" aria-label="Color mode">${[['light','sun','Light mode'],['dark','moon','Dark mode'],['system','system','Follow system']].map(([mode,name,label])=>`<button type="button" data-mode-choice="${mode}" aria-label="${label}" aria-pressed="${state.mode===mode}" title="${label}">${icon(name)}</button>`).join('')}</div></div><div class="setting-row"><div><h3>A quieter kind of motion</h3><p>Keep things still and gentle. Your device’s reduced-motion setting is always respected.</p></div><label class="switch"><input type="checkbox" id="reduce-motion" aria-label="Reduce motion" ${state.reducedMotion?'checked':''}><span></span></label></div><div class="setting-row"><div><h3>A little introduction</h3><p>Find your way around your personal space.</p></div><button type="button" class="text-button" data-tour>Take a look ${icon('arrow-right')}</button></div></section><div class="privacy-note">${icon('shield')}<div><strong>Just your own little corner.</strong><p>Private by default. This demo uses fictional tasks and saves changes only in this browser.</p></div></div></div>`;
+  }
+  function render(animate=false) {
+    const pages={today:renderToday,tasks:renderTasks,pet:renderPet,growth:renderGrowth,settings:renderSettings};
+    main.innerHTML=`<div class="${animate?'page-enter':''}">${pages[state.page]()}</div>`;
+    renderNav();renderFloat();
+    document.title=`${state.page==='today'?'Today':state.page==='tasks'?'All tasks':state.page==='pet'?'My pet':state.page==='growth'?'Growth journal':'Settings'} - Grownkin`;
+  }
+  function go(page) {
+    if(!['today','tasks','pet','growth','settings'].includes(page))return;
+    state.page=page;render(true);window.scrollTo({top:0,behavior:'instant'});main.querySelector('h1')?.focus({preventScroll:true});
+  }
+  function toast(message,undo=null) {
+    clearTimeout(toastTimer);undoAction=undo;
+    const el=document.getElementById('toast');el.innerHTML=`<span class="toast-copy">${escape(message)}</span>${undo?'<button type="button" data-undo>Undo</button>':''}`;el.classList.add('show');
+    toastTimer=setTimeout(()=>{el.classList.remove('show');undoAction=null;},6500);
+  }
+  function openDialog(dialog,focusSelector=null) {
+    returnFocus=document.activeElement;dialog.showModal();document.body.classList.add('has-dialog');
+    if(focusSelector)requestAnimationFrame(()=>dialog.querySelector(focusSelector)?.focus());
+  }
+  function closeDialog(dialog) { dialog.close(); }
+  dialogs.forEach(dialog=>{
+    dialog.addEventListener('close',()=>{document.body.classList.remove('has-dialog');const focus=returnFocus?.isConnected?returnFocus:main.querySelector('h1');focus?.focus({preventScroll:true});});
+    dialog.addEventListener('cancel',event=>{event.preventDefault();closeDialog(dialog);});
+    dialog.addEventListener('keydown',event=>{
+      if(event.key!=='Tab')return;
+      const items=[...dialog.querySelectorAll('button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(el=>!el.hidden&&el.getClientRects().length);
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+      if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+    });
+  });
+  const xpForEstimate = estimate => Math.min(50,Math.round((Number(estimate)+15)/5)*5);
+  function openTask(id=null) {
+    const task=state.tasks.find(t=>t.id===id);editingId=task?.id||null;
+    taskDialog.classList.toggle('drawer',Boolean(task));
+    document.getElementById('task-dialog-title').textContent=task?'A little more detail.':'What would you like to do?';
+    document.getElementById('task-dialog-eyebrow').textContent=task?'YOUR LITTLE STEP':'ONE LITTLE STEP';
+    document.getElementById('save-task').innerHTML=`${task?'Save changes':'Add task'}${icon('arrow-right')}`;
+    document.getElementById('task-title').value=task?.title||'';
+    document.getElementById('task-notes').value=task?.notes||'';
+    document.getElementById('task-category').value=task?.category||'Craft';
+    document.getElementById('task-due').value=task?.due??today;
+    document.getElementById('task-priority').value=task?.priority||'normal';
+    document.getElementById('task-estimate').value=String(task?.estimate||20);
+    document.getElementById('form-xp').textContent=`+${task?.xp||xpForEstimate(20)} XP`;
+    document.getElementById('delete-task').hidden=!task;
+    document.getElementById('task-error').hidden=true;document.getElementById('task-title').removeAttribute('aria-invalid');
+    openDialog(taskDialog,'#task-title');
+  }
+  function toggleTask(id) {
+    const task=state.tasks.find(t=>t.id===id);if(!task||pending.has(id))return;
+    const wasDone=task.done;pending.add(id);render();
+    setTimeout(()=>{
+      const current=state.tasks.find(t=>t.id===id);pending.delete(id);if(!current)return;
+      current.done=!wasDone;state.xp+=(current.done?1:-1)*current.xp;persist();render();
+      document.querySelector(`[data-complete="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+      if(current.done){document.querySelector('.pet-float')?.classList.add('celebrate');toast(`A little win. +${current.xp} demo XP`,()=>{current.done=false;state.xp-=current.xp;persist();render();toast('A little room to try again.');});}
+      else toast('A little room to try again.');
+    },420);
+  }
+  function renderTour() {
+    const steps=[['leaf','A little is a lovely place to start.','Capture something you want to do. There is no perfect plan, and no pressure to fill your day.'],['placeholder','A companion along the way.','Your own little companion will grow with your real-world progress. For now, its place is waiting here.'],['heart','Your space. Your pace.','Celebrate the things you finish, reflect when it feels right, and rest without losing your progress.']];
+    const [name,title,description]=steps[tourStep];
+    document.getElementById('tour-content').innerHTML=`<div class="dialog-heading"><div></div><button type="button" class="icon-button" data-close aria-label="Close introduction">${icon('close')}</button></div><div class="tour-art">${icon(name)}</div><h2 id="tour-title">${title}</h2><p class="tour-description">${description}</p><div class="tour-footer"><div class="tour-dots" aria-label="Step ${tourStep+1} of 3">${steps.map((_,i)=>`<span class="${i===tourStep?'active':''}"></span>`).join('')}</div><button type="button" class="primary-button" data-next-tour>${tourStep===2?'Make yourself at home':'A little more'}${icon('arrow-right')}</button></div>`;
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button');if(!button)return;
+    if(button.hasAttribute('data-page'))go(button.dataset.page);
+    else if(button.hasAttribute('data-add'))openTask();
+    else if(button.hasAttribute('data-edit'))openTask(button.dataset.edit);
+    else if(button.hasAttribute('data-close'))closeDialog(button.closest('dialog'));
+    else if(button.hasAttribute('data-today-filter')){state.todayFilter=button.dataset.todayFilter;render();document.querySelector(`[data-today-filter="${state.todayFilter}"]`)?.focus({preventScroll:true});}
+    else if(button.hasAttribute('data-task-filter')){state.taskFilter=button.dataset.taskFilter;render();document.querySelector(`[data-task-filter="${state.taskFilter}"]`)?.focus({preventScroll:true});}
+    else if(button.hasAttribute('data-toggle-completed')){state.completedOpen=!state.completedOpen;render();document.querySelector('[data-toggle-completed]')?.focus({preventScroll:true});}
+    else if(button.hasAttribute('data-collapse')){state.floatCollapsed=true;renderFloat();document.querySelector('.float-open')?.focus({preventScroll:true});}
+    else if(button.hasAttribute('data-rename')){document.getElementById('companion-name').value=state.name;openDialog(document.getElementById('rename-dialog'),'input');}
+    else if(button.hasAttribute('data-week')){state.week=Number(button.dataset.week);render();}
+    else if(button.hasAttribute('data-theme-choice')){state.theme=button.dataset.themeChoice;persist();applyTheme();render();document.querySelector(`[data-theme-choice="${state.theme}"]`)?.focus({preventScroll:true});}
+    else if(button.hasAttribute('data-mode-choice')){state.mode=button.dataset.modeChoice;persist();applyTheme();render();document.querySelector(`[data-mode-choice="${state.mode}"]`)?.focus({preventScroll:true});}
+    else if(button.hasAttribute('data-save-reflection')){state.reflection=document.getElementById('reflection').value.trim();persist();toast('A little thought, kept just for you.');}
+    else if(button.hasAttribute('data-undo')){const undo=undoAction;undoAction=null;if(undo)undo();}
+    else if(button.hasAttribute('data-tour')||button.id==='profile-button'){tourStep=0;renderTour();openDialog(document.getElementById('tour-dialog'));}
+    else if(button.hasAttribute('data-next-tour')){if(tourStep===2)closeDialog(document.getElementById('tour-dialog'));else{tourStep++;renderTour();document.querySelector('[data-next-tour]')?.focus();}}
+    else if(button.id==='delete-task'){
+      const index=state.tasks.findIndex(t=>t.id===editingId);if(index<0)return;const [task]=state.tasks.splice(index,1);if(task.done)state.xp-=task.xp;persist();render();closeDialog(taskDialog);toast('A little more space.',()=>{state.tasks.splice(index,0,task);if(task.done)state.xp+=task.xp;persist();render();toast('Your step is back.');});
+    }
+  });
+  document.addEventListener('change',event=>{
+    if(event.target.matches('[data-complete]'))toggleTask(event.target.dataset.complete);
+    if(event.target.id==='category-filter'){state.category=event.target.value;document.getElementById('task-groups').innerHTML=renderTaskGroups();document.getElementById('task-results-count').textContent=`${getFilteredTasks().length} steps in your space`;}
+    if(event.target.id==='reduce-motion'){state.reducedMotion=event.target.checked;applyTheme();persist();toast(state.reducedMotion?'A quieter kind of motion.':'Your device’s motion preference is still respected.');}
+    if(event.target.id==='task-estimate')document.getElementById('form-xp').textContent=`+${xpForEstimate(event.target.value)} XP`;
+  });
+  document.addEventListener('input',event=>{
+    if(event.target.id==='task-search'){state.search=event.target.value;document.getElementById('task-groups').innerHTML=renderTaskGroups();document.getElementById('task-results-count').textContent=`${getFilteredTasks().length} steps in your space`;}
+    if(event.target.id==='task-title'){document.getElementById('task-error').hidden=true;event.target.removeAttribute('aria-invalid');}
+  });
+  taskForm.addEventListener('submit',event=>{
+    event.preventDefault();const title=document.getElementById('task-title').value.trim();
+    if(!title){document.getElementById('task-error').hidden=false;document.getElementById('task-title').setAttribute('aria-invalid','true');document.getElementById('task-title').focus();return;}
+    const estimate=Number(document.getElementById('task-estimate').value);
+    const existing=state.tasks.find(t=>t.id===editingId);
+    const values={title,notes:document.getElementById('task-notes').value.trim(),category:document.getElementById('task-category').value,due:document.getElementById('task-due').value,priority:document.getElementById('task-priority').value,estimate};
+    if(existing)Object.assign(existing,values);
+    else state.tasks.unshift({id:'t'+Date.now().toString(36),...values,xp:xpForEstimate(estimate),done:false});
+    persist();render();closeDialog(taskDialog);toast(existing?'A little step, a little clearer.':'Your next little step is saved.');
+  });
+  document.getElementById('rename-form').addEventListener('submit',event=>{
+    event.preventDefault();const name=document.getElementById('companion-name').value.trim();if(!name){document.getElementById('companion-name').setCustomValidity('Give your companion a little name.');document.getElementById('companion-name').reportValidity();return;}
+    state.name=name;persist();render();closeDialog(document.getElementById('rename-dialog'));toast(`A little hello to ${name}.`);
+  });
+  document.getElementById('companion-name').addEventListener('input',event=>event.target.setCustomValidity(''));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(state.mode==='system')applyTheme();});
+  fillIcons(document);applyTheme();render();
+})();
