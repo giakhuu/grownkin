@@ -5,15 +5,17 @@
 
 A polished interview project should demonstrate correctness under realistic failures, not only a beautiful UI. Adopt a test pyramid: fast domain unit tests; API/database integration tests; a smaller number of end-to-end flows; focused security/concurrency/load tests.
 
+The matrix and release pipeline below describe planned product coverage. Current starter checks are documented in [local setup](../../setup.md). Firstmate runs relevant tests, lint and builds by default; a separate agent review runs only when the user explicitly requests it.
+
 ## Test matrix
 
 | Layer | Scenarios | Tools (examples) |
 |---|---|---|
-| Domain unit | XP formula, level thresholds, recurrence generation, permissions | Vitest/Jest |
+| Java domain unit | XP formula, level thresholds, recurrence generation, permissions | JUnit Jupiter + AssertJ (versions managed by Spring Boot) |
 | Database integration | Unique award, reversal, ownership, transaction rollback | Testcontainers + PostgreSQL |
-| API integration | Auth, task CRUD, idempotency replay, version conflicts | Supertest or equivalent |
+| API integration | Auth, task CRUD, idempotency replay, version conflicts | Spring Boot random-port HTTP tests + Java HttpClient |
 | Web E2E | Onboarding, quick add, complete, journal, privacy | Playwright |
-| Mobile E2E | Login, offline queue, reconnect, widget deep link | Maestro / Detox where suitable |
+| Native Android UI/E2E | Login, offline queue, reconnect, widget deep link | Compose UI tests / Espresso; Maestro for device flows |
 | Contract | OpenAPI schemas match web/mobile client types | Generated contracts + CI checks |
 | Security | BOLA, token replay, CSRF, permission revocation | Automated negative tests + review |
 | Load | Concurrent completions, task list reads, worker spikes | k6 or Artillery |

@@ -31,4 +31,6 @@ The user additionally references `/Users/moniqtap/.claude/rules/android.md` for 
 
 ## Validation
 
+Use relevant native tests, lint and builds by default. Run a separate agent review only when the user explicitly requests it; do not impose a mandatory review gate.
+
 Run `npm run check` for relevant source changes. For native Android changes, run `./gradlew --no-daemon :app:assembleDebug :app:lintDebug` from `android-grownkin/` with the required SDK installed, then perform device/emulator QA. Report missing SDK components precisely. Do not install system/SDK tooling without user authorization.
