@@ -68,7 +68,7 @@
   const labelDate = value => value === today ? 'Today' : value === tomorrow ? 'Tomorrow' : value ? new Intl.DateTimeFormat('en',{month:'short',day:'numeric'}).format(new Date(value+'T12:00:00')) : 'Whenever you like';
   const applyTheme = () => { document.documentElement.dataset.theme=state.theme; document.documentElement.dataset.mode=state.mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : state.mode; document.documentElement.dataset.reducedMotion=String(state.reducedMotion); };
   const fillIcons = root => root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML=icon(el.dataset.icon); });
-  const addButton = () => `<button class="primary-button" type="button" data-add>${icon('plus')}<span class="button-label">Add task</span></button>`;
+  const addButton = () => `<button class="primary-button" type="button" data-add aria-label="Add task">${icon('plus')}<span class="button-label">Add task</span></button>`;
   const header = (eyebrow,title,description,action='') => `<header class="page-header"><div class="page-heading-copy"><p class="eyebrow">${eyebrow}</p><h1 tabindex="-1">${title}</h1><p class="page-subtitle">${description}</p></div>${action}</header>`;
   const categoryLabel = category => `<span class="category-label"><span class="category-dot ${escape(category.toLowerCase())}"></span>${escape(category)}</span>`;
   const navItems = [{page:'today',label:'Today',icon:'today'},{page:'tasks',label:'All tasks',icon:'tasks'},{page:'pet',label:'My pet',icon:'placeholder'},{page:'growth',label:'Growth',icon:'growth'}];
