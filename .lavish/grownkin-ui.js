@@ -8,6 +8,10 @@
     'priority-low':'<path d="M12 4v13m-5-5 5 5 5-5M5 21h14"/>',
     'priority-normal':'<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8 10h8m-8 4h8"/>',
     'priority-high':'<path d="M6 21V4m0 0c4-3 7.3 3 12 0v9c-4.7 3-8-3-12 0"/><path d="M10 7h4"/>',
+    report:'<path d="M14 3H7c-2 0-3 1-3 3v12c0 2 1 3 3 3h10c2 0 3-1 3-3V9l-6-6Z"/><path d="M14 3v6h6M8 13h8m-8 4h5"/>',
+    file:'<path d="M14 3H7c-2 0-3 1-3 3v12c0 2 1 3 3 3h10c2 0 3-1 3-3V9l-6-6Z"/><path d="M14 3v6h6"/>',
+    upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 16v3c0 1.5.5 2 2 2h12c1.5 0 2-.5 2-2v-3"/>',
+    download:'<path d="M12 3v13m-5-5 5 5 5-5M4 17v2c0 1.5.5 2 2 2h12c1.5 0 2-.5 2-2v-2"/>',
     image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>',
     list:'<path d="M8 6h12M8 12h12M8 18h12M3 6h.5M3 12h.5M3 18h.5"/>',
     posts:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 10h6"/><rect x="8" y="14" width="8" height="3" rx="1"/>',
@@ -69,6 +73,8 @@
   const state = Object.assign({}, base, stored && Array.isArray(stored.tasks) ? stored : {}, {page:'today',todayFilter:'all',taskFilter:'all',category:'all',search:'',completedOpen:true,week:0,floatCollapsed:false});
   state.todayLayout='list';state.taskLayout='posts';
   state.tasks.forEach(task=>{if(!Array.isArray(task.attachments))task.attachments=(seedAttachments[task.id]||[]).map(image=>({...image}));});
+  const completedSeed=state.tasks.find(task=>task.id==='t10');
+  if(completedSeed&&completedSeed.report===undefined)completedSeed.report={summary:'I chose one clear priority and made a small plan I could actually use.',reflection:'A short plan felt better than trying to plan a perfect day.',updated:'Earlier today',files:[{url:'assets/portfolio-study.svg',name:'My direction for today.svg',alt:'A quiet portfolio study used as inspiration for the day’s one priority.',kind:'image',type:'image/svg+xml',size:3000},{url:'assets/a-small-plan.txt',name:'A small plan.txt',kind:'file',type:'text/plain',size:340}]};
   if (!['green','lavender','peach','mono'].includes(state.theme)) state.theme='green';
   if (!['light','dark','system'].includes(state.mode)) state.mode='light';
   const main = document.getElementById('main');
@@ -77,13 +83,14 @@
   let editingId = null;
   let detailId = null;
   let editorDraft = null;
+  let reportDraft = null;
   let taskReturnPage = 'today';
   let taskReturnScroll = 0;
   let returnFocus = null;
   let toastTimer;
   let undoAction;
   let tourStep = 0;
-  const persist = () => { try { localStorage.setItem(storeKey, JSON.stringify({tasks:state.tasks.map(task=>({...task,attachments:(task.attachments||[]).filter(image=>!image.session)})),xp:state.xp,name:state.name,theme:state.theme,mode:state.mode,reducedMotion:state.reducedMotion,reflection:state.reflection})); } catch { /* Demo remains usable without local storage. */ } };
+  const persist = () => { try { localStorage.setItem(storeKey, JSON.stringify({tasks:state.tasks.map(task=>({...task,attachments:(task.attachments||[]).filter(image=>!image.session),report:task.report?{...task.report,files:(task.report.files||[]).filter(file=>!file.session)}:undefined})),xp:state.xp,name:state.name,theme:state.theme,mode:state.mode,reducedMotion:state.reducedMotion,reflection:state.reflection})); } catch { /* Demo remains usable without local storage. */ } };
   const labelDate = value => value === today ? 'Today' : value === tomorrow ? 'Tomorrow' : value ? new Intl.DateTimeFormat('en',{month:'short',day:'numeric'}).format(new Date(value+'T12:00:00')) : 'Whenever you like';
   const applyTheme = () => { document.documentElement.dataset.theme=state.theme; document.documentElement.dataset.mode=state.mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : state.mode; document.documentElement.dataset.reducedMotion=String(state.reducedMotion); };
   const fillIcons = root => root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML=icon(el.dataset.icon); });
@@ -182,10 +189,10 @@
     return `${header('YOUR SPACE, YOUR PACE','Make yourself at home.','A few little choices to make this space feel like you.')}<div class="settings-container"><div class="settings-profile"><span class="avatar">A</span><div><strong>Alex Morgan</strong><p>alex@example.com <span aria-hidden="true">·</span> Demo profile</p></div></div><section class="settings-section"><h3>A color that feels like you</h3><p class="settings-description">A little change of scenery, whenever you like.</p><div class="theme-options" aria-label="Choose your color theme">${[['green','Forest','#719476'],['lavender','Lavender','#b299c8'],['peach','Peach','#dda685'],['mono','Black & white','#363636']].map(([theme,label,color])=>`<button type="button" class="theme-option" data-theme-choice="${theme}" aria-pressed="${state.theme===theme}"><span class="theme-swatch" style="--swatch:${color}"></span>${label}${state.theme===theme?icon('check'):''}</button>`).join('')}</div></section><section class="settings-section"><h3>Settle in</h3><div class="setting-row"><div><h3>Light, dark, or a little of both</h3><p>Choose your lighting. System follows your device.</p></div><div class="mode-options" aria-label="Color mode">${[['light','sun','Light mode'],['dark','moon','Dark mode'],['system','system','Follow system']].map(([mode,name,label])=>`<button type="button" data-mode-choice="${mode}" aria-label="${label}" aria-pressed="${state.mode===mode}" title="${label}">${icon(name)}</button>`).join('')}</div></div><div class="setting-row"><div><h3>A quieter kind of motion</h3><p>Keep things still and gentle. Your device’s reduced-motion setting is always respected.</p></div><label class="switch"><input type="checkbox" id="reduce-motion" aria-label="Reduce motion" ${state.reducedMotion?'checked':''}><span></span></label></div><div class="setting-row"><div><h3>A little introduction</h3><p>Find your way around your personal space.</p></div><button type="button" class="text-button" data-tour>Take a look ${icon('arrow-right')}</button></div></section><div class="privacy-note">${icon('shield')}<div><strong>Just your own little corner.</strong><p>Private by default. This demo uses fictional tasks and saves changes only in this browser.</p></div></div></div>`;
   }
   function render(animate=false) {
-    const pages={today:renderToday,tasks:renderTasks,pet:renderPet,growth:renderGrowth,settings:renderSettings,'task-new':renderTaskEditor,'task-edit':renderTaskEditor,'task-detail':renderTaskDetail};
+    const pages={today:renderToday,tasks:renderTasks,pet:renderPet,growth:renderGrowth,settings:renderSettings,'task-new':renderTaskEditor,'task-edit':renderTaskEditor,'task-detail':renderTaskDetail,'task-report':renderReport};
     main.innerHTML=`<div class="${animate?'page-enter':''}">${pages[state.page]()}</div>`;
     renderNav();renderFloat();document.body.dataset.page=state.page;
-    document.title=`${({'today':'Today','tasks':'All tasks','pet':'My pet','growth':'Growth journal','settings':'Settings','task-new':'New task','task-edit':'Edit task','task-detail':'Task details'})[state.page]} - Grownkin`;
+    document.title=`${({'today':'Today','tasks':'All tasks','pet':'My pet','growth':'Growth journal','settings':'Settings','task-new':'New task','task-edit':'Edit task','task-detail':'Task details','task-report':'Completion report'})[state.page]} - Grownkin`;
   }
   function go(page) {
     if(!['today','tasks','pet','growth','settings'].includes(page))return;
@@ -242,10 +249,58 @@
   }
   function renderTaskDetail() {
     const task=state.tasks.find(t=>t.id===detailId);if(!task)return empty('A little more space.','This task is no longer in your space.');
-    return `<div class="task-page-top">${taskBackButton()}<div class="task-page-actions"><button type="button" class="secondary-button" data-edit-task="${escape(task.id)}">${icon('edit')}Edit task</button><button type="button" class="primary-button" data-complete-detail="${escape(task.id)}" ${pending.has(task.id)?'disabled':''}>${icon(task.done?'tasks':'check')}${pending.has(task.id)?'Saving…':task.done?'Reopen task':'Mark complete'}</button></div></div><article class="task-article"><div class="article-status">${categoryLabel(task.category)}<span class="article-private">${icon('shield')}Private task</span>${task.done?'<span class="done-badge">Completed</span>':''}</div><h1 tabindex="-1">${escape(task.title)}</h1><div class="task-detail-layout"><section class="article-content" aria-label="Task notes"><p class="task-article-notes">${task.notes?escape(task.notes).replace(/\n/g,'<br>'):'No notes yet. Add a little context whenever you like.'}</p><div class="detail-attachments-slot">${renderDetailImages(task)}</div></section><aside class="article-attributes" aria-label="Task information"><h3>The little details</h3><dl><div><dt>When</dt><dd>${labelDate(task.due)}</dd></div><div><dt>Priority</dt><dd>${priorityLabel(task.priority)}</dd></div><div><dt>Time in mind</dt><dd>About ${task.estimate} minutes</dd></div><div><dt>A little growth</dt><dd>${task.done?'': '+'}${task.xp} demo XP</dd></div></dl><p class="article-state">${icon(task.done?'check':'today')}${task.done?'A little already done.':'One step, at your own pace.'}</p><button type="button" class="text-button danger" id="delete-task">${icon('trash')}Delete task</button></aside></div></article>`;
+    return `<div class="task-page-top">${taskBackButton()}<div class="task-page-actions"><button type="button" class="secondary-button" data-edit-task="${escape(task.id)}">${icon('edit')}Edit task</button><button type="button" class="primary-button" data-complete-detail="${escape(task.id)}" ${pending.has(task.id)?'disabled':''}>${icon(task.done?'tasks':'check')}${pending.has(task.id)?'Saving…':task.done?'Reopen task':'Mark complete'}</button></div></div><article class="task-article"><div class="article-status">${categoryLabel(task.category)}<span class="article-private">${icon('shield')}Private task</span>${task.done?'<span class="done-badge">Completed</span>':''}</div><h1 tabindex="-1">${escape(task.title)}</h1><div class="task-detail-layout"><section class="article-content" aria-label="Task notes"><p class="task-article-notes">${task.notes?escape(task.notes).replace(/\n/g,'<br>'):'No notes yet. Add a little context whenever you like.'}</p><div class="detail-attachments-slot">${renderDetailImages(task)}${renderCompletionReport(task)}</div></section><aside class="article-attributes" aria-label="Task information"><h3>The little details</h3><dl><div><dt>When</dt><dd>${labelDate(task.due)}</dd></div><div><dt>Priority</dt><dd>${priorityLabel(task.priority)}</dd></div><div><dt>Time in mind</dt><dd>About ${task.estimate} minutes</dd></div><div><dt>A little growth</dt><dd>${task.done?'': '+'}${task.xp} demo XP</dd></div></dl><p class="article-state">${icon(task.done?'check':'today')}${task.done?'A little already done.':'One step, at your own pace.'}</p><button type="button" class="text-button danger" id="delete-task">${icon('trash')}Delete task</button></aside></div></article>`;
+  }
+  const fileSize = size => size >= 1024*1024 ? `${(size/(1024*1024)).toFixed(1)} MB` : `${Math.max(1,Math.ceil((size||1)/1024))} KB`;
+  function reportFile(file,index=null) {
+    return `<div class="report-file"><span class="report-file-icon">${icon('file')}</span><div><strong>${escape(file.name)}</strong><span>${escape((file.type||'Document').replace('application/',''))} · ${fileSize(file.size)}</span></div>${index===null?`<button type="button" class="icon-button" data-file-url="${escape(file.url)}" data-file-name="${escape(file.name)}" aria-label="Download ${escape(file.name)}">${icon('download')}</button>`:`<button type="button" class="icon-button" data-remove-report-file="${index}" aria-label="Remove ${escape(file.name)}">${icon('close')}</button>`}</div>`;
+  }
+  function completionFiles(files,editable=false) {
+    return `<div class="report-photos">${files.map((file,index)=>file.kind==='image'?`<figure><img src="${escape(file.url)}" alt="${escape(file.alt||file.name)}"><figcaption>${escape(file.name)} · ${fileSize(file.size)}</figcaption>${editable?`<button type="button" class="icon-button image-remove" data-remove-report-file="${index}" aria-label="Remove ${escape(file.name)}">${icon('close')}</button>`:''}</figure>`:'').join('')}</div><div class="report-documents">${files.map((file,index)=>file.kind!=='image'?reportFile(file,editable?index:null):'').join('')}</div>`;
+  }
+  function reportPicker() {
+    const files=reportDraft.files||[];
+    return `<div class="attachment-heading"><h3>Photos & files <span class="optional">(optional)</span></h3><span>${files.length}/6</span></div><p class="attachment-help">Keep a photo, a finished document, or a little proof of what you made.</p>${completionFiles(files,true)}${files.length<6?`<label class="image-upload-zone"><input type="file" id="report-files" class="sr-only" accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.pptx,.zip" multiple aria-describedby="report-file-help report-file-error"><span class="upload-mark">${icon('upload')}</span><strong>Add photos or files</strong><span>Choose up to 6 attachments</span></label>`:''}<p id="report-file-help" class="image-limit">Up to 10 MB each. Images, PDF, documents, text or ZIP files.<br>Files added in this demo stay in this browser session.</p><p id="report-file-error" class="field-error" role="alert" hidden></p>`;
+  }
+  function startReport(id) {
+    const task=state.tasks.find(t=>t.id===id);if(!task)return;captureTaskOrigin();detailId=id;
+    reportDraft={summary:task.report?.summary||'',reflection:task.report?.reflection||'',files:(task.report?.files||[]).map(file=>({...file}))};
+    state.page='task-report';render(true);window.scrollTo({top:0,behavior:'instant'});main.querySelector('h1')?.focus({preventScroll:true});
+  }
+  function renderReport() {
+    const task=state.tasks.find(t=>t.id===detailId);if(!task)return empty();
+    return `<form id="report-form"><div class="task-page-top"><button type="button" class="text-button task-back" data-report-back>${icon('left')}Back to task</button><div class="task-page-actions"><button type="submit" class="primary-button">${icon('check')}${task.done?'Save report':'Complete task'}</button></div></div>${header(task.done?'YOUR PRIVATE COMPLETION REPORT':'A MOMENT TO MARK THE WIN',task.done?'Keep the story of this little win.':'What did you make room for?','A note, a photo, a finished file. Keep as much or as little as you like.')}<div class="report-task-context">${categoryLabel(task.category)}<strong>${escape(task.title)}</strong><span>+${task.xp} demo XP${task.done?' · already collected':''}</span></div><div class="task-editor-body"><section class="report-editor-content"><label class="field">What did you finish? <span class="optional">(optional)</span><textarea id="report-summary" maxlength="2000" rows="4" placeholder="A little summary of what you did or made.">${escape(reportDraft.summary)}</textarea></label><label class="field">A thought to keep <span class="optional">(optional)</span><textarea id="report-reflection" maxlength="2000" rows="3" placeholder="What worked, what you learned, or what you’re proud of.">${escape(reportDraft.reflection)}</textarea></label><section class="report-picker" id="report-picker">${reportPicker()}</section>${!task.done?'<button type="button" class="text-button complete-without" data-complete-without>Complete without adding a report</button>':''}</section><aside class="report-aside"><span class="report-aside-mark">${icon('report')}</span><h3>A little record.<br>Just for you.</h3><p>Your completion report stays private. Sharing an achievement is a separate choice, with its own preview.</p><div class="editor-private">${icon('shield')}<span>Reports are optional.<br>Your effort counts with or without a file.</span></div><div class="editor-private">${icon('spark')}<span>${task.done?'Editing this report adds no extra XP.':'This demo collects XP once when you complete the task.'}</span></div></aside></div></form>`;
+  }
+  function captureReportDraft() {
+    if(!reportDraft||!document.getElementById('report-summary'))return;
+    reportDraft.summary=document.getElementById('report-summary').value;
+    reportDraft.reflection=document.getElementById('report-reflection').value;
+  }
+  function addReportFiles(files) {
+    if(!reportDraft||!files.length)return;captureReportDraft();
+    const imageTypes=['image/jpeg','image/png','image/webp','image/gif'];
+    const allowed=file=>imageTypes.includes(file.type)||/\.(pdf|docx?|txt|md|csv|xlsx|pptx|zip)$/i.test(file.name);
+    const message=files.length+reportDraft.files.length>6?'Choose up to six files for this report.':files.some(file=>file.size>10*1024*1024)?'Choose files under 10 MB each.':files.some(file=>!allowed(file))?'Choose an image, PDF, Office document, text file or ZIP archive.':'';
+    if(message){const error=document.getElementById('report-file-error');error.textContent=message;error.hidden=false;document.getElementById('report-files').value='';return;}
+    reportDraft.files.push(...files.map(file=>({url:URL.createObjectURL(file),name:file.name,alt:file.name.replace(/\.[^.]+$/,''),size:file.size,type:file.type||'Document',kind:imageTypes.includes(file.type)?'image':'file',session:true})));
+    document.getElementById('report-picker').innerHTML=reportPicker();document.getElementById('announcement').textContent=`${reportDraft.files.length} files in your private completion report.`;
+  }
+  function finishReport(skip=false) {
+    const task=state.tasks.find(t=>t.id===detailId);if(!task)return;captureReportDraft();const alreadyDone=task.done;
+    if(!skip&&(reportDraft.summary.trim()||reportDraft.reflection.trim()||reportDraft.files.length))task.report={summary:reportDraft.summary.trim(),reflection:reportDraft.reflection.trim(),files:reportDraft.files.map(file=>({...file})),updated:'Just now'};
+    if(!task.done){task.done=true;state.xp+=task.xp;}
+    persist();openTask(task.id);
+    if(alreadyDone)toast('Your report is saved. Your XP stays the same.');
+    else {document.querySelector('.pet-float')?.classList.add('celebrate');toast(`A little win. +${task.xp} demo XP`,()=>{if(task.done){task.done=false;state.xp-=task.xp;persist();render();toast('Task reopened. Your private report is kept.');}});}
+  }
+  function renderCompletionReport(task) {
+    if(!task.done&&!task.report)return '';
+    const report=task.report;
+    return `<section class="completion-report"><div class="attachment-heading"><h3>${task.done?'Completion report':'Previous completion report'}</h3><span>${icon('shield')}Private</span></div>${report?`${report.summary?`<p class="report-summary">${escape(report.summary).replace(/\n/g,'<br>')}</p>`:''}${report.reflection?`<div class="report-reflection"><span>A thought to keep</span><p>${escape(report.reflection).replace(/\n/g,'<br>')}</p></div>`:''}${completionFiles(report.files||[])}`:'<p class="attachment-help">A photo, a finished file, or a little note. You can add a record of this win whenever you like.</p>'}<div class="completion-report-actions"><button type="button" class="secondary-button" data-edit-report="${escape(task.id)}">${icon('report')}${report?'Edit report':'Add a report'}</button></div><p class="image-limit">${task.done?'Completion notes and files stay private until you explicitly choose to share a separate achievement.':'Reopening keeps this report. Completing again does not erase your notes or files.'}</p></section>`;
   }
   function toggleTask(id) {
     const task=state.tasks.find(t=>t.id===id);if(!task||pending.has(id))return;
+    if(!task.done){startReport(id);return;}
     const wasDone=task.done;pending.add(id);render();
     setTimeout(()=>{
       const current=state.tasks.find(t=>t.id===id);pending.delete(id);if(!current)return;
@@ -267,6 +322,11 @@
     else if(button.hasAttribute('data-edit'))openTask(button.dataset.edit);
     else if(button.hasAttribute('data-layout')){if(button.dataset.layoutContext==='today')state.todayLayout=button.dataset.layout;else state.taskLayout=button.dataset.layout;render();document.querySelector(`[data-layout-context="${button.dataset.layoutContext}"][data-layout="${button.dataset.layout}"]`)?.focus({preventScroll:true});}
     else if(button.hasAttribute('data-remove-image')){captureEditorDraft();editorDraft.attachments.splice(Number(button.dataset.removeImage),1);document.querySelector('.editor-attachments-slot').innerHTML=renderImageEditor();document.getElementById('announcement').textContent='Image removed from the task draft.';}
+    else if(button.hasAttribute('data-edit-report'))startReport(button.dataset.editReport);
+    else if(button.hasAttribute('data-report-back'))openTask(detailId);
+    else if(button.hasAttribute('data-complete-without'))finishReport(true);
+    else if(button.hasAttribute('data-remove-report-file')){captureReportDraft();reportDraft.files.splice(Number(button.dataset.removeReportFile),1);document.getElementById('report-picker').innerHTML=reportPicker();}
+    else if(button.hasAttribute('data-file-url')){const link=document.createElement('a');link.href=button.dataset.fileUrl;link.download=button.dataset.fileName;link.click();}
     else if(button.hasAttribute('data-task-back'))returnToTasks();
     else if(button.hasAttribute('data-cancel-editor')){if(editingId)openTask(editingId);else returnToTasks();}
     else if(button.hasAttribute('data-edit-task'))startEditor(button.dataset.editTask);
@@ -290,6 +350,7 @@
   });
   document.addEventListener('change',event=>{
     if(event.target.id==='task-images')addTaskImages([...event.target.files]);
+    if(event.target.id==='report-files')addReportFiles([...event.target.files]);
     if(event.target.id==='task-category')document.getElementById('selected-category-icon').innerHTML=icon(categoryIcon(event.target.value));
     if(event.target.id==='task-priority')document.getElementById('selected-priority-icon').innerHTML=icon('priority-'+event.target.value);
     if(event.target.closest('#task-form')&&event.target.id!=='task-images')captureEditorDraft();
@@ -300,10 +361,12 @@
   });
   document.addEventListener('input',event=>{
     if(event.target.closest('#task-form')&&event.target.id!=='task-images')captureEditorDraft();
+    if(event.target.closest('#report-form')&&event.target.id!=='report-files')captureReportDraft();
     if(event.target.id==='task-search'){state.search=event.target.value;document.getElementById('task-groups').innerHTML=renderTaskGroups();document.getElementById('task-results-count').textContent=`${getFilteredTasks().length} steps in your space`;}
     if(event.target.id==='task-title'){document.getElementById('task-error').hidden=true;event.target.removeAttribute('aria-invalid');}
   });
   document.addEventListener('submit',event=>{
+    if(event.target.id==='report-form'){event.preventDefault();finishReport();return;}
     if(event.target.id!=='task-form')return;
     event.preventDefault();const title=document.getElementById('task-title').value.trim();
     if(!title){document.getElementById('task-error').hidden=false;document.getElementById('task-title').setAttribute('aria-invalid','true');document.getElementById('task-title').focus();return;}
