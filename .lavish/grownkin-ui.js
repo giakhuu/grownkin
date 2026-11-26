@@ -15,6 +15,7 @@
     friends:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-2c0-4 2-6 6-6s6 2 6 6v2M16 5a3 3 0 0 1 0 6m2 3c2.2.8 3 2.5 3 5v2"/>',
     'user-plus':'<circle cx="8" cy="8" r="3"/><path d="M2 21v-2c0-4 2-6 6-6s6 2 6 6v2M19 7v8m-4-4h8"/>',
     share:'<path d="M12 15V3m-5 5 5-5 5 5M5 12H4v7c0 1.5.5 2 2 2h12c1.5 0 2-.5 2-2v-7h-1"/>',
+    clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
     image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>',
     list:'<path d="M8 6h12M8 12h12M8 18h12M3 6h.5M3 12h.5M3 18h.5"/>',
     posts:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 10h6"/><rect x="8" y="14" width="8" height="3" rx="1"/>',
@@ -264,10 +265,100 @@
   function renderSettings() {
     return `${header('YOUR SPACE, YOUR PACE','Make yourself at home.','A few little choices to make this space feel like you.')}<div class="settings-container"><div class="settings-profile"><span class="avatar">A</span><div><strong>Alex Morgan</strong><p>alex@example.com <span aria-hidden="true">·</span> Demo profile</p></div></div><section class="settings-section"><h3>A color that feels like you</h3><p class="settings-description">A little change of scenery, whenever you like.</p><div class="theme-options" aria-label="Choose your color theme">${[['green','Forest','#719476'],['lavender','Lavender','#b299c8'],['peach','Peach','#dda685'],['mono','Black & white','#363636']].map(([theme,label,color])=>`<button type="button" class="theme-option" data-theme-choice="${theme}" aria-pressed="${state.theme===theme}"><span class="theme-swatch" style="--swatch:${color}"></span>${label}${state.theme===theme?icon('check'):''}</button>`).join('')}</div></section><section class="settings-section"><h3>Settle in</h3><div class="setting-row"><div><h3>Light, dark, or a little of both</h3><p>Choose your lighting. System follows your device.</p></div><div class="mode-options" aria-label="Color mode">${[['light','sun','Light mode'],['dark','moon','Dark mode'],['system','system','Follow system']].map(([mode,name,label])=>`<button type="button" data-mode-choice="${mode}" aria-label="${label}" aria-pressed="${state.mode===mode}" title="${label}">${icon(name)}</button>`).join('')}</div></div><div class="setting-row"><div><h3>A quieter kind of motion</h3><p>Keep things still and gentle. Your device’s reduced-motion setting is always respected.</p></div><label class="switch"><input type="checkbox" id="reduce-motion" aria-label="Reduce motion" ${state.reducedMotion?'checked':''}><span></span></label></div><div class="setting-row"><div><h3>A little introduction</h3><p>Find your way around your personal space.</p></div><button type="button" class="text-button" data-tour>Take a look ${icon('arrow-right')}</button></div></section><div class="privacy-note">${icon('shield')}<div><strong>Just your own little corner.</strong><p>Private by default. This demo uses fictional tasks and saves changes only in this browser.</p></div></div></div>`;
   }
+  let openSelectMenu = null;
+  const selectLabels = {'task-category':'Category','task-priority':'Priority','task-estimate':'Time in mind','category-filter':'Filter by category'};
+  function selectOptionIcon(select,value) {
+    if(select.id==='task-category'||select.id==='category-filter')return value==='all'?'tasks':categoryIcon(value);
+    if(select.id==='task-priority')return 'priority-'+value;
+    return 'clock';
+  }
+  function updateSelectTrigger(select) {
+    const trigger=document.getElementById(select.id+'-trigger');if(!trigger)return;
+    const option=select.selectedOptions[0];const text=option?.textContent||'';
+    trigger.querySelector('.custom-select-value').innerHTML=`${icon(selectOptionIcon(select,select.value))}<span id="${select.id}-value">${escape(text)}</span>`;
+    trigger.setAttribute('aria-label',`${selectLabels[select.id]||'Select'}: ${text}`);
+  }
+  function closeSelectMenu(restoreFocus=false) {
+    if(!openSelectMenu)return;const menu=openSelectMenu;openSelectMenu=null;
+    menu.popup.remove();menu.trigger.setAttribute('aria-expanded','false');
+    if(restoreFocus&&menu.trigger.isConnected)menu.trigger.focus({preventScroll:true});
+  }
+  function positionSelectMenu() {
+    const menu=openSelectMenu;if(!menu)return;
+    if(!menu.trigger.isConnected){closeSelectMenu();return;}
+    const rect=menu.trigger.getBoundingClientRect();const viewport=window.visualViewport;
+    const height=viewport?.height||window.innerHeight;const width=viewport?.width||window.innerWidth;const topBound=viewport?.offsetTop||0;const bottomBound=topBound+height;
+    const below=bottomBound-rect.bottom-12;const above=rect.top-topBound-12;
+    const desired=Math.min(320,menu.options.length*48+16);const upward=below<Math.min(desired,200)&&above>below;
+    const available=Math.max(64,Math.min(320,upward?above-8:below-8,height-24));
+    const popupWidth=Math.min(Math.max(rect.width,170),width-24);
+    menu.popup.style.width=popupWidth+'px';menu.popup.style.maxHeight=available+'px';
+    menu.popup.style.left=Math.max(12,Math.min(rect.left,width-popupWidth-12))+'px';
+    const popupHeight=menu.popup.getBoundingClientRect().height;
+    menu.popup.style.top=Math.max(topBound+12,Math.min(upward?rect.top-popupHeight-8:rect.bottom+8,bottomBound-popupHeight-12))+'px';
+    menu.popup.dataset.direction=upward?'up':'down';
+  }
+  function focusSelectOption(index) {
+    const menu=openSelectMenu;if(!menu)return;
+    menu.active=Math.max(0,Math.min(index,menu.options.length-1));
+    menu.buttons.forEach((button,i)=>button.classList.toggle('is-active',i===menu.active));
+    const button=menu.buttons[menu.active];button?.focus({preventScroll:true});button?.scrollIntoView({block:'nearest'});
+  }
+  function chooseSelectOption(index) {
+    const menu=openSelectMenu;if(!menu)return;
+    const option=menu.options[index];if(!option)return;
+    menu.select.value=option.value;updateSelectTrigger(menu.select);closeSelectMenu(true);
+    menu.select.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function openSelect(select,trigger) {
+    if(openSelectMenu?.trigger===trigger){closeSelectMenu(true);return;}
+    closeSelectMenu();
+    const options=[...select.options].filter(option=>!option.disabled);if(!options.length)return;
+    const popup=document.createElement('div');popup.className='custom-select-menu';popup.id=select.id+'-listbox';popup.setAttribute('role','listbox');popup.setAttribute('aria-label',selectLabels[select.id]||'Choose an option');
+    popup.innerHTML=options.map((option,index)=>`<button type="button" role="option" id="${select.id}-option-${index}" aria-selected="${option.value===select.value}" tabindex="-1" data-option-index="${index}"><span class="select-option-icon">${icon(selectOptionIcon(select,option.value))}</span><span class="select-option-text">${escape(option.textContent)}</span><span class="select-option-check">${option.value===select.value?icon('check'):''}</span></button>`).join('');
+    document.body.append(popup);trigger.setAttribute('aria-expanded','true');
+    openSelectMenu={select,trigger,popup,options,buttons:[...popup.querySelectorAll('[role="option"]')],active:Math.max(0,options.findIndex(option=>option.value===select.value)),typed:'',lastTyped:0};
+    popup.addEventListener('click',event=>{const option=event.target.closest('[data-option-index]');if(!option)return;event.preventDefault();event.stopPropagation();chooseSelectOption(Number(option.dataset.optionIndex));});
+    popup.addEventListener('keydown',event=>{
+      const menu=openSelectMenu;if(!menu)return;
+      if(['ArrowDown','ArrowUp','Home','End','Enter',' ','Escape','Tab'].includes(event.key)){event.preventDefault();event.stopPropagation();}
+      if(event.key==='ArrowDown')focusSelectOption((menu.active+1)%menu.options.length);
+      else if(event.key==='ArrowUp')focusSelectOption((menu.active-1+menu.options.length)%menu.options.length);
+      else if(event.key==='Home')focusSelectOption(0);
+      else if(event.key==='End')focusSelectOption(menu.options.length-1);
+      else if(event.key==='Enter'||event.key===' ')chooseSelectOption(menu.active);
+      else if(event.key==='Escape')closeSelectMenu(true);
+      else if(event.key==='Tab'){
+        const tabbables=[...document.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')].filter(element=>element.tabIndex>=0&&element.getClientRects().length&&!element.closest('.custom-select-menu'));
+        const index=tabbables.indexOf(menu.trigger);const target=tabbables[index+(event.shiftKey?-1:1)];closeSelectMenu(true);target?.focus();
+      }else if(event.key.length===1&&!event.ctrlKey&&!event.metaKey&&!event.altKey){
+        const now=Date.now();menu.typed=now-menu.lastTyped>700?event.key.toLowerCase():menu.typed+event.key.toLowerCase();menu.lastTyped=now;
+        const index=menu.options.findIndex(option=>option.textContent.toLowerCase().startsWith(menu.typed));if(index>=0)focusSelectOption(index);
+      }
+    });
+    positionSelectMenu();focusSelectOption(openSelectMenu.active);
+  }
+  function enhanceSelects() {
+    main.querySelectorAll('select').forEach(select=>{
+      if(select.dataset.customized)return;select.dataset.customized='true';select.hidden=true;select.tabIndex=-1;select.setAttribute('aria-hidden','true');
+      const wrapper=document.createElement('div');wrapper.className='custom-select';
+      const trigger=document.createElement('button');trigger.type='button';trigger.id=select.id+'-trigger';trigger.className='custom-select-trigger';trigger.disabled=select.disabled;trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',select.id+'-listbox');
+      trigger.innerHTML=`<span class="custom-select-value"></span><span class="custom-select-chevron">${icon('down')}</span>`;
+      select.insertAdjacentElement('afterend',wrapper);wrapper.append(trigger);updateSelectTrigger(select);
+      trigger.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openSelect(select,trigger);});
+      trigger.addEventListener('keydown',event=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();openSelect(select,trigger);}else if(event.key==='Escape')closeSelectMenu(true);});
+      select.addEventListener('change',()=>updateSelectTrigger(select));
+    });
+  }
+  document.addEventListener('pointerdown',event=>{const menu=openSelectMenu;if(menu&&!menu.popup.contains(event.target)&&!menu.trigger.contains(event.target))closeSelectMenu();});
+  document.addEventListener('scroll',event=>{if(openSelectMenu&&!openSelectMenu.popup.contains(event.target))positionSelectMenu();},{capture:true,passive:true});
+  window.addEventListener('resize',positionSelectMenu);
+  window.visualViewport?.addEventListener('resize',positionSelectMenu);
   function render(animate=false) {
+    closeSelectMenu();
     const pages={today:renderToday,tasks:renderTasks,pet:renderPet,growth:renderGrowth,settings:renderSettings,'task-new':renderTaskEditor,'task-edit':renderTaskEditor,'task-detail':renderTaskDetail,'task-report':renderReport,friends:renderFriends,'friend-profile':renderFriendProfile,share:renderShare};
     main.innerHTML=`<div class="${animate?'page-enter':''}">${pages[state.page]()}</div>`;
-    renderNav();renderFloat();document.body.dataset.page=state.page;
+    renderNav();renderFloat();enhanceSelects();document.body.dataset.page=state.page;
     document.title=`${({'today':'Today','tasks':'All tasks','pet':'My pet','growth':'Growth journal','settings':'Settings','task-new':'New task','task-edit':'Edit task','task-detail':'Task details','task-report':'Completion report','friends':'Friends','friend-profile':'Friend’s shared profile','share':'Share an achievement'})[state.page]} - Grownkin`;
   }
   function go(page) {
