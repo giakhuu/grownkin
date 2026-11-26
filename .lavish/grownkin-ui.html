@@ -32,18 +32,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
 
-  <dialog id="task-dialog" class="task-dialog" aria-labelledby="task-dialog-title">
-    <form id="task-form" novalidate>
-      <div class="dialog-heading"><div><p class="eyebrow" id="task-dialog-eyebrow">ONE LITTLE STEP</p><h2 id="task-dialog-title">What would you like to do?</h2></div><button type="button" class="icon-button" data-close aria-label="Close task form"><span data-icon="close"></span></button></div>
-      <p class="dialog-intro">Make it something that matters to you.</p>
-      <label class="field">Task name<input id="task-title" name="title" required maxlength="160" autocomplete="off" placeholder="Something small, or something meaningful" aria-describedby="task-error"></label>
-      <p id="task-error" class="field-error" hidden>A little step needs a name. Add a task title.</p>
-      <label class="field">A note <span class="optional">(optional)</span><textarea id="task-notes" name="notes" rows="3" maxlength="1000" placeholder="Give your future self a little context."></textarea></label>
-      <div class="form-grid"><label class="field">Category<select id="task-category" name="category"><option>Craft</option><option>Knowledge</option><option>Vitality</option><option>Creativity</option><option>Balance</option></select></label><label class="field">When<input type="date" id="task-due" name="due"></label><label class="field">Priority<select id="task-priority" name="priority"><option value="normal">A little step</option><option value="high">In focus</option></select></label><label class="field">Time in mind<select id="task-estimate" name="estimate"><option value="10">About 10 minutes</option><option value="20" selected>About 20 minutes</option><option value="30">About 30 minutes</option><option value="45">About 45 minutes</option><option value="60">About an hour</option></select></label></div>
-      <div class="reward-note"><span class="reward-icon" data-icon="spark"></span><span>A little growth, when you're done.<small>Illustrative rewards in this demo.</small></span><strong id="form-xp">+20 XP</strong></div>
-      <div class="dialog-actions"><button type="button" class="text-button danger" id="delete-task" hidden><span data-icon="trash"></span>Delete task</button><span class="action-spacer"></span><button type="button" class="secondary-button" data-close>Cancel</button><button type="submit" class="primary-button" id="save-task">Add task<span data-icon="arrow-right"></span></button></div>
-    </form>
-  </dialog>
   <dialog id="rename-dialog" class="small-dialog" aria-labelledby="rename-title"><form id="rename-form"><div class="dialog-heading"><h2 id="rename-title">A name to grow with.</h2><button class="icon-button" type="button" data-close aria-label="Close rename form"><span data-icon="close"></span></button></div><p class="dialog-intro">A little companion. A name that feels like yours.</p><label class="field">Companion's name<input id="companion-name" maxlength="24" required autocomplete="off"></label><div class="dialog-actions"><button class="secondary-button" type="button" data-close>Cancel</button><button class="primary-button" type="submit">Save name</button></div></form></dialog>
   <dialog id="tour-dialog" class="small-dialog" aria-labelledby="tour-title"><div id="tour-content"></div></dialog>
   <script src="grownkin-ui.js"></script>
