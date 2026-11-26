@@ -1,0 +1,34 @@
+# Project instructions
+
+## Communication and commits
+
+- Never use em dashes in new prose or code comments. Use plain hyphens.
+- Never add an agent as a commit co-author.
+- Preserve supplied reference documents verbatim, including their historical spelling and punctuation.
+
+## Engineering
+
+- Prioritize quality, simplicity, robustness, scalability and maintainability.
+- Follow consistent code style; keep changes focused and avoid unrelated edits.
+- Implement only requested behavior. Prefer direct functions over speculative abstractions.
+- Apply the Rule of 3. Tolerate a second occurrence of similar logic; extract only genuinely shared behavior at the third.
+- Do not introduce interfaces, factories or frameworks without at least two concrete use cases.
+- Reproduce bugs in an E2E context close to real user behavior before fixing them, then verify the reproduced scenario.
+- Match any supplied UI design in layout, spacing, typography, colors and states.
+
+## Boundaries
+
+- `grownkin-web`: responsive Next.js client.
+- `grownkin-backend`: Java/Spring Boot API and future authoritative product rules.
+- `android-grownkin`: native Kotlin/Jetpack Compose Android app; Jetpack Glance widgets are deferred.
+- Personal data is private by default. Future XP awards must be server-authoritative, deterministic and idempotent. AI can only suggest.
+- Read `docs/architecture.md`, `docs/initial-decisions.md` and the relevant handbook before changing product behavior. The reference blueprint is not authorization to expand task scope.
+- Keep Firstmate runtime data in the canonical source root's `.firstmate-desktop/`, excluded through local Git `info/exclude`. Never commit it or create a separate runtime inside a leased worktree.
+
+## External rules
+
+The user additionally references `/Users/moniqtap/.claude/rules/android.md` for Android work and `/Users/moniqtap/.claude/rules/github-guideline.md` for commits. These files were absent in the initialization environment and no local replacement was found. Do not invent their contents. Recheck availability before related work, and report any resulting limitation.
+
+## Validation
+
+Run `npm run check` for relevant source changes. For native Android changes, run `./gradlew --no-daemon :app:assembleDebug :app:lintDebug` from `android-grownkin/` with the required SDK installed, then perform device/emulator QA. Report missing SDK components precisely. Do not install system/SDK tooling without user authorization.
