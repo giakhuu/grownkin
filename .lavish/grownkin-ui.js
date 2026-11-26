@@ -291,7 +291,7 @@
     const below=bottomBound-rect.bottom-12;const above=rect.top-topBound-12;
     const desired=Math.min(320,menu.options.length*48+16);const upward=below<Math.min(desired,200)&&above>below;
     const available=Math.max(64,Math.min(320,upward?above-8:below-8,height-24));
-    const popupWidth=Math.min(Math.max(rect.width,170),width-24);
+    const popupWidth=Math.min(Math.max(rect.width,240),width-24);
     menu.popup.style.width=popupWidth+'px';menu.popup.style.maxHeight=available+'px';
     menu.popup.style.left=Math.max(12,Math.min(rect.left,width-popupWidth-12))+'px';
     const popupHeight=menu.popup.getBoundingClientRect().height;
