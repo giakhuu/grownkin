@@ -29,6 +29,12 @@
 
 The user additionally references `/Users/moniqtap/.claude/rules/android.md` for Android work and `/Users/moniqtap/.claude/rules/github-guideline.md` for commits. These files were absent in the initialization environment and no local replacement was found. Do not invent their contents. Recheck availability before related work, and report any resulting limitation.
 
+## Web typography
+
+- In `grownkin-web/` and web UI prototypes, never set UI text below 12px. This includes captions, metadata, navigation, buttons, forms, charts and helper text.
+- Relative units must also produce a computed font size of at least 12px at supported viewport sizes. Prefer larger, comfortable body text.
+- Never shrink painted text with transforms, zoom or global scale rules to evade the minimum. Allow wrapping or adjust layout instead of reducing text below the floor.
+
 ## Validation
 
 Use relevant native tests, lint and builds by default. Run a separate agent review only when the user explicitly requests it; do not impose a mandatory review gate.
