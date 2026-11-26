@@ -12,7 +12,7 @@ This is a broad product. One solo engineer can make a strong MVP, but **not** a 
 Deliverables:
 - Interview 10–15 students/early-career users using real past behavior questions.
 - Clickable prototype of Today, Task form, Pet and Growth.
-- One original pet art direction and limited sprites/poses.
+- One original or suitably licensed 3D pet art direction, optimized GLB/glTF asset and idle/celebrate/rest clips for Three.js web rendering.
 - Monorepo, lint/typecheck, local Postgres/Redis and CI skeleton.
 - Initial DB schema, auth approach, threat model and naming review.
 
@@ -26,7 +26,7 @@ Ship:
 1. Secure account and settings.
 2. Task create/edit/complete/reopen/archive; due dates/categories and simple recurrence.
 3. Server-authoritative XP estimate and append-only ledger.
-4. One named pet, level calculation, basic animations and first unlock.
+4. One named 3D web pet rendered with Three.js, level calculation, idle/celebrate/rest clips and first unlock; lazy loading, static fallback and reduced motion.
 5. Today view, All Tasks, Pet and Growth Journal.
 6. Responsive web and accessible states.
 7. Privacy defaults, export/delete baseline.
@@ -53,7 +53,7 @@ Ship selectively:
 **Purpose:** make Growkin convenient every day.
 
 Ship:
-- Kotlin/Jetpack Compose app with secure login, task operations, pet and journal.
+- Kotlin/Jetpack Compose app with secure login, task operations, pet and journal. Select and validate native pet rendering separately; no WebView/Three.js assumption.
 - Local caching and clear online/offline status.
 - Idempotent offline completion queue and conflict resolution.
 - Native Android Today/Pet widgets with privacy-safe snapshots.

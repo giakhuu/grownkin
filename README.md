@@ -2,7 +2,7 @@
 
 A personal task and growth journal with a virtual companion. This repository contains starter shells, not the complete product in the blueprint.
 
-The accepted stack is **Next.js web**, **Java + Spring Boot backend**, and **native Kotlin + Jetpack Compose Android**. See [the architecture decision](docs/architecture.md).
+The accepted stack is **Next.js web**, **Java + Spring Boot backend**, and **native Kotlin + Jetpack Compose Android**. **Three.js is the accepted direction for the web pet's 3D model and animation rendering**; the scene and model are not implemented yet. Native Android's 3D renderer remains undecided. See [the architecture decision](docs/architecture.md).
 
 ## Structure
 

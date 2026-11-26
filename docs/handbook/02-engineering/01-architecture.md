@@ -12,6 +12,7 @@ Build a **modular monolith** first, not a maze of microservices. The team (initi
 | Layer | Technology | Rationale |
 |---|---|---|
 | Web | Next.js + React + TypeScript | Responsive UI, server rendering for public landing pages |
+| Web pet rendering | Three.js, optimized GLB/glTF model assets | Client-only lazy scene, authored clips, static fallback; backend-authoritative progression |
 | Android | Kotlin + Jetpack Compose | Native Android app, accepted by user on 2026-11-26 |
 | Android widgets | Kotlin + Jetpack Glance | Native launcher widget integration |
 | API | Java + Spring Boot | Modules, guards, validation, OpenAPI support |
@@ -27,6 +28,8 @@ Build a **modular monolith** first, not a maze of microservices. The team (initi
 | DevOps | Docker + GitHub Actions | Repeatable environments and deployments |
 
 **Important:** Choose one auth architecture clearly. A sensible start is an identity provider or a robust auth library with centralized API verification. Avoid custom cryptography and unreviewed JWT refresh schemes if a supported solution exists.
+
+The web 3D decision does not select an Android renderer. Kotlin/Compose remains the native application stack, Android pet rendering is undecided, and Glance widgets use static projections. See [accepted architecture](../../architecture.md) for loading, accessibility and resource cleanup boundaries.
 
 ## Logical architecture
 

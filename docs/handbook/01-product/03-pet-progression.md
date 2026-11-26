@@ -8,11 +8,19 @@ The companion is a positive visualization of the user's recorded effort. It is *
 ## Character concept
 
 - User starts with one small friendly creature; pet naming is optional.
-- A short idle animation, happy completion reaction, focus adventure, and sleepy rest state are enough for V1.
+- Start with one 3D species and short idle, celebrate and rest animations on web. Focus adventures and more states can follow later.
 - User can choose a simple appearance set/palette to feel ownership.
 - The pet's room visually accumulates memories: books, tools, plants and art supplies based on categories of recorded activity.
 - A missed day **never** makes a pet sick, sad, dead, or smaller.
 - Mood is decorative and contextual (e.g. “cozy evening”), **not** derived from user failure.
+
+## Accepted 3D presentation
+
+The web pet uses Three.js with an optimized GLB/glTF model and authored animation clips. Create original assets or record suitable commercial-use licenses for the model, textures and animations. Three.js loads, renders and plays those assets; it does not create the authored character artwork.
+
+Keep the Next.js scene client-only and lazy-loaded so task planning stays usable independently. Show a static pet image and text when loading, unavailable or failed; reduced motion must retain all progress information without continuous animation. Pause rendering when hidden and dispose owned GPU resources/listeners on unmount.
+
+The server owns pet level, stage and unlocks. The scene reflects confirmed state and must never award XP. Native Android remains Kotlin/Compose with its 3D renderer undecided; widgets show a static privacy-safe projection. See [the accepted architecture](../../architecture.md). No 3D code or model is implemented by this documentation decision.
 
 ## Experience progression
 

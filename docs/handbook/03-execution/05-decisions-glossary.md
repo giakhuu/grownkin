@@ -60,6 +60,13 @@
 - **Consequences:** NestJS, Expo, Prisma/Drizzle and BullMQ suggestions are superseded. Server-side domain rules are implemented in Java, not shared TypeScript. No unused shared packages are scaffolded.
 - **Review trigger:** Explicit architecture decision backed by product or operational requirements.
 
+### ADR-008 - Three.js for the web pet's 3D presentation
+
+- **Status:** Accepted by user on 2026-11-26.
+- **Decision:** Render the web pet with Three.js using optimized original or suitably licensed GLB/glTF assets and authored idle/celebrate/rest clips. Keep the Next.js scene client-only and lazy, with a static fallback, reduced motion, hidden-scene pause and owned-resource cleanup.
+- **Consequences:** Model artwork/animation authoring is separate work. Java backend progression stays authoritative. Native Kotlin/Compose Android rendering is undecided; no WebView requirement is introduced. Widgets remain static projections. No dependency or model is added by this documentation change.
+- **Review trigger:** Explicit user request or measured device/performance constraints.
+
 ## Glossary
 
 | Term | Definition |

@@ -9,6 +9,7 @@ The user's accepted stack is **native Android with Kotlin + Jetpack Compose** an
 | Name | Grownkin | Matches the repository and requested directories. Original Growkin documents remain unchanged. |
 | Layout | Three root folders | Explicit request overrides the draft's suggested `apps/` layout. |
 | Web | Next.js App Router + React + TypeScript | Static welcome shell, one npm workspace and root lockfile. |
+| Web pet | Three.js + optimized GLB/glTF assets | Accepted 3D direction; one species with idle/celebrate/rest. Native Android renderer undecided. No scene or assets implemented yet. |
 | Backend | Java + Spring Boot modular monolith | Maven wrapper and `GET /v1/health`; no database or domain modules yet. |
 | Android | Kotlin + Jetpack Compose | Native Gradle app with one welcome activity; no JavaScript mobile runtime. |
 | Native widgets | Jetpack Glance, deferred | Requires privacy-safe snapshots and native QA when requested. |

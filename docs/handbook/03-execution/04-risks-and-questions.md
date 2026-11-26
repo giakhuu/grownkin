@@ -8,7 +8,7 @@
 | Users see Growkin as novelty, not a useful task app | High | High | Build task quality first; weekly usability tests |
 | AI task estimates appear arbitrary/unfair | High | Medium | Transparent server formula + user-confirmed inputs |
 | XP farming displaces meaningful work | Medium | Medium | No public ranking or cash-value rewards; idempotence and caps |
-| Pet artwork is time-consuming | High | Medium | Start with one species, limited poses, original 2D assets |
+| Pet artwork is time-consuming | High | Medium | Start with one species, optimized original/licensed GLB/glTF and three authored animation clips |
 | Social network fails to attract activity | High | Medium | Delay social until solo engagement; small friend circles |
 | Private task accidentally leaks through post/widget/feed | Medium | Very high | Private defaults, audience preview, negative auth tests |
 | Offline sync duplicates rewards | Medium | High | Stable command IDs, DB constraints, transactional ledger |
@@ -41,7 +41,7 @@ Likelihood is a planning guess, not an empirical forecast.
 - Spring persistence: JPA/Hibernate vs JDBC; choose with the first PostgreSQL feature.
 - Managed identity provider vs maintained auth library.
 - Android local persistence and sync queue implementation (for example Room/WorkManager; decide when needed).
-- 2D rendering: Lottie/Rive/spritesheet/native animations; assess licensing and runtime cost.
+- Web pet rendering is settled as Three.js with GLB/glTF assets. Asset authoring/licensing and performance validation remain; native Android 3D renderer is undecided.
 - File/media service and cleanup jobs.
 - AI model/provider selection and prompt-data retention configuration.
 - Email/push provider and budget.

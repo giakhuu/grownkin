@@ -66,10 +66,12 @@ This backlog is organized for **vertical slices**: each early story should be us
 - Transactional award/correction, level thresholds, one pet per user.
 - **Done when:** net ledger sum reconciles with pet total, even after retry/rollback.
 
-### BK-022 [P0] Pet UI/animation
+### BK-022 [P0] Three.js web pet UI/animation
 
-- Original simple companion; idle and celebrate states; reduced motion.
-- **Done when:** pet update follows confirmed completion and does not block task list interaction.
+- One original or suitably licensed optimized GLB/glTF species with authored idle/celebrate/rest clips, loaded and rendered by Three.js.
+- Client-only lazy Next.js scene; static image/text fallback, reduced motion, pause when hidden and disposal of owned resources on unmount.
+- Native Android renderer stays undecided; widgets use a static projection.
+- **Done when:** pet update follows confirmed completion, fallback preserves task/progress usability on load/GPU failure, and the scene does not block task list interaction.
 
 ### BK-023 [P0] Growth Journal baseline
 
