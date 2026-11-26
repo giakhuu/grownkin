@@ -14,6 +14,7 @@
     download:'<path d="M12 3v13m-5-5 5 5 5-5M4 17v2c0 1.5.5 2 2 2h12c1.5 0 2-.5 2-2v-2"/>',
     friends:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-2c0-4 2-6 6-6s6 2 6 6v2M16 5a3 3 0 0 1 0 6m2 3c2.2.8 3 2.5 3 5v2"/>',
     'user-plus':'<circle cx="8" cy="8" r="3"/><path d="M2 21v-2c0-4 2-6 6-6s6 2 6 6v2M19 7v8m-4-4h8"/>',
+    share:'<path d="M12 15V3m-5 5 5-5 5 5M5 12H4v7c0 1.5.5 2 2 2h12c1.5 0 2-.5 2-2v-7h-1"/>',
     image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>',
     list:'<path d="M8 6h12M8 12h12M8 18h12M3 6h.5M3 12h.5M3 18h.5"/>',
     posts:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 10h6"/><rect x="8" y="14" width="8" height="3" rx="1"/>',
@@ -99,6 +100,9 @@
   let editorDraft = null;
   let reportDraft = null;
   let friendProfileId = null;
+  let shareTaskId = null;
+  let shareDraft = null;
+  let sharePreview = false;
   let taskReturnPage = 'today';
   let taskReturnScroll = 0;
   let returnFocus = null;
@@ -228,14 +232,43 @@
     const shared=state.posts.filter(post=>post.authorId===friend.id);
     return `<div class="task-page-top"><button type="button" class="text-button task-back" data-page="friends">${icon('left')}Back to friends</button><span class="friend-connected">${icon('friends')}Friends</span></div><header class="friend-profile-header"><span class="friend-avatar ${escape(friend.tone||'green')}">${escape(friend.initials)}</span><div><p class="eyebrow">A FRIEND’S LITTLE CORNER</p><h1 tabindex="-1">${escape(friend.name)}</h1><p>@${escape(friend.handle)}</p></div></header><p class="friend-profile-bio">${escape(friend.bio||'A little space to grow, one step at a time.')}</p><div class="friend-profile-layout"><section class="friend-shared-moments"><div class="social-section-heading"><h3>Moments they chose to share</h3><span class="subtle-count">${shared.length}</span></div>${shared.length?shared.map(post=>socialPost(post)).join(''):'<p class="attachment-help">No shared moments yet. Their private tasks stay private.</p>'}</section><aside class="friend-companion"><div class="friend-pet-placeholder">${icon('placeholder')}<span>Pet placeholder</span></div><h3>${escape(friend.pet||'Their companion')}</h3><p>A little companion, shared with friends.<br>Only this chosen view is visible.</p><div class="friend-profile-actions"><button type="button" class="secondary-button" data-mute-friend="${escape(friend.id)}">${state.muted.includes(friend.id)?'Unmute updates':'Mute updates'}</button><button type="button" class="text-button" data-remove-friend="${escape(friend.id)}">Remove friend</button></div><p class="image-limit">No private task lists, completion reports or journal details are shown.</p></aside></div>`;
   }
+  function startShare(id) {
+    const task=state.tasks.find(task=>task.id===id);if(!task?.done)return;
+    shareTaskId=id;sharePreview=false;shareDraft={title:'A little win to celebrate.',note:'',selected:[]};
+    state.page='share';render(true);window.scrollTo({top:0,behavior:'instant'});main.querySelector('h1')?.focus({preventScroll:true});
+  }
+  function captureShareDraft() {
+    if(!shareDraft||!document.getElementById('share-title'))return;
+    shareDraft.title=document.getElementById('share-title').value;
+    shareDraft.note=document.getElementById('share-note').value;
+    shareDraft.selected=[...document.querySelectorAll('[data-share-evidence]:checked')].map(input=>Number(input.dataset.shareEvidence));
+  }
+  function shareSnapshot() {
+    const task=state.tasks.find(task=>task.id===shareTaskId);const files=task?.report?.files||[];
+    return {authorId:'me',title:shareDraft.title.trim(),note:shareDraft.note.trim(),category:task?.category||'',files:shareDraft.selected.map(index=>files[index]).filter(Boolean).map(file=>({...file})),cheers:0,time:'Just now'};
+  }
+  function renderShare() {
+    const task=state.tasks.find(task=>task.id===shareTaskId);if(!task)return empty();
+    if(sharePreview){
+      return `<div class="task-page-top"><button type="button" class="text-button task-back" data-share-back>${icon('left')}Keep editing</button><div class="task-page-actions"><button type="button" class="primary-button" data-publish-achievement>${icon('share')}Publish to friends</button></div></div>${header('ONE LAST LITTLE LOOK','Only what you choose.','This is exactly what your friends will see. Your private task and report stay private.')}<div class="share-preview-wrap"><div class="share-preview-audience">${icon('friends')}Friends only <span>${state.friends.length} people in your little circle</span></div><div class="share-preview-shell">${socialPost({...shareSnapshot(),id:'preview'},true)}</div><p class="share-privacy-note">${icon('shield')}A separate copy will be shared. Later edits to your private task or report will not change this post.</p></div>`;
+    }
+    const files=task.report?.files||[];
+    return `<form id="share-form" novalidate><div class="task-page-top"><button type="button" class="text-button task-back" data-share-back>${icon('left')}Back to task</button><div class="task-page-actions"><button type="submit" class="primary-button">Preview with friends ${icon('arrow-right')}</button></div></div>${header('A LITTLE WIN, SHARED ON PURPOSE','Something worth a little hello.','Choose your words and exactly what to include. Nothing is shared until you publish.')}<div class="task-editor-body"><section class="share-editor"><div class="share-source"><span>${icon('shield')}Your private source</span><strong>${escape(task.title)}</strong><p>This title, your notes and completion report are not automatically copied into your post.</p></div><label class="field">A title for your little win<input id="share-title" maxlength="160" required value="${escape(shareDraft.title)}" aria-describedby="share-error"></label><p class="field-error" id="share-error" role="alert" hidden>Give your shared achievement a title.</p><label class="field">A few words for your friends <span class="optional">(optional)</span><textarea id="share-note" rows="5" maxlength="1200" placeholder="Say just what you want them to know.">${escape(shareDraft.note)}</textarea></label><section class="share-evidence"><div class="attachment-heading"><h3>Choose what to include</h3><span id="share-selected-count">${shareDraft.selected.length} selected</span></div><p class="attachment-help">Select individual report images or files. Everything starts unselected.</p>${files.length?`<div class="share-evidence-list">${files.map((file,index)=>`<label class="share-file-option"><input type="checkbox" data-share-evidence="${index}" aria-label="Include ${escape(file.name)} in shared achievement" ${shareDraft.selected.includes(index)?'checked':''}>${file.kind==='image'?`<img src="${escape(file.url)}" alt="${escape(file.alt||file.name)}">`:`<span class="share-file-icon">${icon('file')}</span>`}<span><strong>${escape(file.name)}</strong><small>${fileSize(file.size)} · ${file.kind==='image'?'Image':'File'} from your private report</small></span></label>`).join('')}</div>`:'<p class="no-share-files">No report files to include. You can still share a few words, or add files to your private report first.</p>'}</section></section><aside class="share-aside"><h3>Your little circle</h3><div class="share-audience-fixed">${icon('friends')}<div><strong>Friends only</strong><span>${state.friends.length} people you’ve connected with</span></div></div><p>No public discovery. No task notes, private reflections or unselected files.</p><div class="share-steps"><span><b>1</b>Choose your words & files</span><span><b>2</b>Check the exact preview</span><span><b>3</b>Publish when it feels right</span></div><p class="image-limit">This prototype publishes only to the local demo feed.</p></aside></div></form>`;
+  }
+  function publishAchievement() {
+    if(!sharePreview||!shareDraft)return;
+    const post=shareSnapshot();if(!post.title)return;
+    state.posts.unshift({...post,id:'p-'+Date.now().toString(36)});
+    persist();shareDraft=null;sharePreview=false;state.socialTab='feed';go('friends');toast('A little win, shared with your friends in this demo.');
+  }
   function renderSettings() {
     return `${header('YOUR SPACE, YOUR PACE','Make yourself at home.','A few little choices to make this space feel like you.')}<div class="settings-container"><div class="settings-profile"><span class="avatar">A</span><div><strong>Alex Morgan</strong><p>alex@example.com <span aria-hidden="true">·</span> Demo profile</p></div></div><section class="settings-section"><h3>A color that feels like you</h3><p class="settings-description">A little change of scenery, whenever you like.</p><div class="theme-options" aria-label="Choose your color theme">${[['green','Forest','#719476'],['lavender','Lavender','#b299c8'],['peach','Peach','#dda685'],['mono','Black & white','#363636']].map(([theme,label,color])=>`<button type="button" class="theme-option" data-theme-choice="${theme}" aria-pressed="${state.theme===theme}"><span class="theme-swatch" style="--swatch:${color}"></span>${label}${state.theme===theme?icon('check'):''}</button>`).join('')}</div></section><section class="settings-section"><h3>Settle in</h3><div class="setting-row"><div><h3>Light, dark, or a little of both</h3><p>Choose your lighting. System follows your device.</p></div><div class="mode-options" aria-label="Color mode">${[['light','sun','Light mode'],['dark','moon','Dark mode'],['system','system','Follow system']].map(([mode,name,label])=>`<button type="button" data-mode-choice="${mode}" aria-label="${label}" aria-pressed="${state.mode===mode}" title="${label}">${icon(name)}</button>`).join('')}</div></div><div class="setting-row"><div><h3>A quieter kind of motion</h3><p>Keep things still and gentle. Your device’s reduced-motion setting is always respected.</p></div><label class="switch"><input type="checkbox" id="reduce-motion" aria-label="Reduce motion" ${state.reducedMotion?'checked':''}><span></span></label></div><div class="setting-row"><div><h3>A little introduction</h3><p>Find your way around your personal space.</p></div><button type="button" class="text-button" data-tour>Take a look ${icon('arrow-right')}</button></div></section><div class="privacy-note">${icon('shield')}<div><strong>Just your own little corner.</strong><p>Private by default. This demo uses fictional tasks and saves changes only in this browser.</p></div></div></div>`;
   }
   function render(animate=false) {
-    const pages={today:renderToday,tasks:renderTasks,pet:renderPet,growth:renderGrowth,settings:renderSettings,'task-new':renderTaskEditor,'task-edit':renderTaskEditor,'task-detail':renderTaskDetail,'task-report':renderReport,friends:renderFriends,'friend-profile':renderFriendProfile};
+    const pages={today:renderToday,tasks:renderTasks,pet:renderPet,growth:renderGrowth,settings:renderSettings,'task-new':renderTaskEditor,'task-edit':renderTaskEditor,'task-detail':renderTaskDetail,'task-report':renderReport,friends:renderFriends,'friend-profile':renderFriendProfile,share:renderShare};
     main.innerHTML=`<div class="${animate?'page-enter':''}">${pages[state.page]()}</div>`;
     renderNav();renderFloat();document.body.dataset.page=state.page;
-    document.title=`${({'today':'Today','tasks':'All tasks','pet':'My pet','growth':'Growth journal','settings':'Settings','task-new':'New task','task-edit':'Edit task','task-detail':'Task details','task-report':'Completion report','friends':'Friends','friend-profile':'Friend’s shared profile'})[state.page]} - Grownkin`;
+    document.title=`${({'today':'Today','tasks':'All tasks','pet':'My pet','growth':'Growth journal','settings':'Settings','task-new':'New task','task-edit':'Edit task','task-detail':'Task details','task-report':'Completion report','friends':'Friends','friend-profile':'Friend’s shared profile','share':'Share an achievement'})[state.page]} - Grownkin`;
   }
   function go(page) {
     if(!['today','tasks','pet','growth','settings','friends'].includes(page))return;
@@ -339,7 +372,7 @@
   function renderCompletionReport(task) {
     if(!task.done&&!task.report)return '';
     const report=task.report;
-    return `<section class="completion-report"><div class="attachment-heading"><h3>${task.done?'Completion report':'Previous completion report'}</h3><span>${icon('shield')}Private</span></div>${report?`${report.summary?`<p class="report-summary">${escape(report.summary).replace(/\n/g,'<br>')}</p>`:''}${report.reflection?`<div class="report-reflection"><span>A thought to keep</span><p>${escape(report.reflection).replace(/\n/g,'<br>')}</p></div>`:''}${completionFiles(report.files||[])}`:'<p class="attachment-help">A photo, a finished file, or a little note. You can add a record of this win whenever you like.</p>'}<div class="completion-report-actions"><button type="button" class="secondary-button" data-edit-report="${escape(task.id)}">${icon('report')}${report?'Edit report':'Add a report'}</button></div><p class="image-limit">${task.done?'Completion notes and files stay private until you explicitly choose to share a separate achievement.':'Reopening keeps this report. Completing again does not erase your notes or files.'}</p></section>`;
+    return `<section class="completion-report"><div class="attachment-heading"><h3>${task.done?'Completion report':'Previous completion report'}</h3><span>${icon('shield')}Private</span></div>${report?`${report.summary?`<p class="report-summary">${escape(report.summary).replace(/\n/g,'<br>')}</p>`:''}${report.reflection?`<div class="report-reflection"><span>A thought to keep</span><p>${escape(report.reflection).replace(/\n/g,'<br>')}</p></div>`:''}${completionFiles(report.files||[])}`:'<p class="attachment-help">A photo, a finished file, or a little note. You can add a record of this win whenever you like.</p>'}<div class="completion-report-actions"><button type="button" class="secondary-button" data-edit-report="${escape(task.id)}">${icon('report')}${report?'Edit report':'Add a report'}</button>${task.done?`<button type="button" class="text-button" data-share-task="${escape(task.id)}">${icon('share')}Share achievement</button>`:''}</div><p class="image-limit">${task.done?'Completion notes and files stay private until you explicitly choose to share a separate achievement.':'Reopening keeps this report. Completing again does not erase your notes or files.'}</p></section>`;
   }
   function toggleTask(id) {
     const task=state.tasks.find(t=>t.id===id);if(!task||pending.has(id))return;
@@ -365,6 +398,9 @@
     else if(button.hasAttribute('data-edit'))openTask(button.dataset.edit);
     else if(button.hasAttribute('data-layout')){if(button.dataset.layoutContext==='today')state.todayLayout=button.dataset.layout;else state.taskLayout=button.dataset.layout;render();document.querySelector(`[data-layout-context="${button.dataset.layoutContext}"][data-layout="${button.dataset.layout}"]`)?.focus({preventScroll:true});}
     else if(button.hasAttribute('data-remove-image')){captureEditorDraft();editorDraft.attachments.splice(Number(button.dataset.removeImage),1);document.querySelector('.editor-attachments-slot').innerHTML=renderImageEditor();document.getElementById('announcement').textContent='Image removed from the task draft.';}
+    else if(button.hasAttribute('data-share-task'))startShare(button.dataset.shareTask);
+    else if(button.hasAttribute('data-share-back')){if(sharePreview){sharePreview=false;render();}else openTask(shareTaskId);}
+    else if(button.hasAttribute('data-publish-achievement'))publishAchievement();
     else if(button.hasAttribute('data-social-tab')){state.socialTab=button.dataset.socialTab;state.page='friends';render(true);}
     else if(button.hasAttribute('data-friend-profile')){friendProfileId=button.dataset.friendProfile;state.page='friend-profile';render(true);window.scrollTo({top:0,behavior:'instant'});main.querySelector('h1')?.focus({preventScroll:true});}
     else if(button.hasAttribute('data-cheer')){const post=state.posts.find(post=>post.id===button.dataset.cheer);if(post){post.cheered=!post.cheered;persist();render();}}
@@ -402,6 +438,7 @@
   document.addEventListener('change',event=>{
     if(event.target.id==='task-images')addTaskImages([...event.target.files]);
     if(event.target.id==='report-files')addReportFiles([...event.target.files]);
+    if(event.target.matches('[data-share-evidence]')){captureShareDraft();document.getElementById('share-selected-count').textContent=`${shareDraft.selected.length} selected`;}
     if(event.target.id==='task-category')document.getElementById('selected-category-icon').innerHTML=icon(categoryIcon(event.target.value));
     if(event.target.id==='task-priority')document.getElementById('selected-priority-icon').innerHTML=icon('priority-'+event.target.value);
     if(event.target.closest('#task-form')&&event.target.id!=='task-images')captureEditorDraft();
@@ -413,10 +450,12 @@
   document.addEventListener('input',event=>{
     if(event.target.closest('#task-form')&&event.target.id!=='task-images')captureEditorDraft();
     if(event.target.closest('#report-form')&&event.target.id!=='report-files')captureReportDraft();
+    if(event.target.closest('#share-form')){captureShareDraft();const error=document.getElementById('share-error');if(error)error.hidden=true;}
     if(event.target.id==='task-search'){state.search=event.target.value;document.getElementById('task-groups').innerHTML=renderTaskGroups();document.getElementById('task-results-count').textContent=`${getFilteredTasks().length} steps in your space`;}
     if(event.target.id==='task-title'){document.getElementById('task-error').hidden=true;event.target.removeAttribute('aria-invalid');}
   });
   document.addEventListener('submit',event=>{
+    if(event.target.id==='share-form'){event.preventDefault();captureShareDraft();if(!shareDraft.title.trim()){document.getElementById('share-error').hidden=false;document.getElementById('share-title').focus();return;}sharePreview=true;render(true);window.scrollTo({top:0,behavior:'instant'});main.querySelector('h1')?.focus({preventScroll:true});return;}
     if(event.target.id==='friend-request-form'){
       event.preventDefault();const handle=document.getElementById('friend-handle').value.trim().replace(/^@/,'').toLowerCase();const error=document.getElementById('friend-request-error');
       const message=!/^[a-z0-9_]{3,24}$/.test(handle)?'Use a handle with 3–24 letters, numbers or underscores.':handle==='alex'?'This is already your own little corner.':state.friends.some(friend=>friend.handle===handle)?'You are already friends.':state.requests.some(request=>request.handle===handle)?'There is already an invitation for this handle.':'';
