@@ -2,6 +2,7 @@
 
 ## Communication and commits
 
+- Follow [the repository commit rules](CONTRIBUTING.md#commit-messages): English Conventional Commits, imperative descriptions, subjects of at most 50 characters and body lines of at most 72 characters. These repository rules take precedence over external commit-message formatting guidance.
 - Never use em dashes in new prose or code comments. Use plain hyphens.
 - Never add an agent as a commit co-author.
 - Preserve supplied reference documents verbatim, including their historical spelling and punctuation.
@@ -27,7 +28,7 @@
 
 ## External rules
 
-The user additionally references `/Users/moniqtap/.claude/rules/android.md` for Android work and `/Users/moniqtap/.claude/rules/github-guideline.md` for commits. These files were absent in the initialization environment and no local replacement was found. Do not invent their contents. Recheck availability before related work, and report any resulting limitation.
+The user additionally references `/Users/moniqtap/.claude/rules/android.md` for Android work and `/Users/moniqtap/.claude/rules/github-guideline.md` for commits. These paths are absent on the current machine; local copies are available at `/home/gia/.codex/rules/android.md` and `/home/gia/.codex/rules/github-guideline.md`. Recheck availability before related work. Do not invent missing rules, and report any resulting limitation. For commit-message formatting, follow this repository's `CONTRIBUTING.md`.
 
 ## Web typography
 

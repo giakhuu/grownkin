@@ -48,6 +48,7 @@ Maven and Gradle wrappers download their project build dependencies on first use
 
 ## Documentation
 
+- [Contribution and commit rules](CONTRIBUTING.md)
 - [Accepted architecture and stack](docs/architecture.md)
 - [Handbook overview and document map](docs/handbook/README.md)
 - [Original complete blueprint](docs/reference/Growkin_Complete_Blueprint.md)
