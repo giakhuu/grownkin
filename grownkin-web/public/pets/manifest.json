@@ -1,0 +1,229 @@
+{
+  "version": 2,
+  "assets": [
+    {
+      "species": "sprout",
+      "stage": 1,
+      "file": "sprout-1.glb",
+      "bytes": 1302620,
+      "triangles": 38564,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "sprout",
+      "stage": 2,
+      "file": "sprout-2.glb",
+      "bytes": 1363008,
+      "triangles": 40508,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "sprout",
+      "stage": 3,
+      "file": "sprout-3.glb",
+      "bytes": 1425464,
+      "triangles": 42452,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "sprout",
+      "stage": 4,
+      "file": "sprout-4.glb",
+      "bytes": 1858188,
+      "triangles": 59300,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "bunny",
+      "stage": 1,
+      "file": "bunny-1.glb",
+      "bytes": 1511120,
+      "triangles": 47264,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "bunny",
+      "stage": 2,
+      "file": "bunny-2.glb",
+      "bytes": 1509276,
+      "triangles": 47216,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "bunny",
+      "stage": 3,
+      "file": "bunny-3.glb",
+      "bytes": 1511552,
+      "triangles": 47280,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "bunny",
+      "stage": 4,
+      "file": "bunny-4.glb",
+      "bytes": 1514000,
+      "triangles": 47352,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "fox",
+      "stage": 1,
+      "file": "fox-1.glb",
+      "bytes": 1599608,
+      "triangles": 49448,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "fox",
+      "stage": 2,
+      "file": "fox-2.glb",
+      "bytes": 1597752,
+      "triangles": 49400,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "fox",
+      "stage": 3,
+      "file": "fox-3.glb",
+      "bytes": 1720704,
+      "triangles": 53352,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "fox",
+      "stage": 4,
+      "file": "fox-4.glb",
+      "bytes": 1723152,
+      "triangles": 53424,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "panda",
+      "stage": 1,
+      "file": "panda-1.glb",
+      "bytes": 1435176,
+      "triangles": 44720,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "panda",
+      "stage": 2,
+      "file": "panda-2.glb",
+      "bytes": 1433280,
+      "triangles": 44672,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "panda",
+      "stage": 3,
+      "file": "panda-3.glb",
+      "bytes": 1435568,
+      "triangles": 44736,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    },
+    {
+      "species": "panda",
+      "stage": 4,
+      "file": "panda-4.glb",
+      "bytes": 1498396,
+      "triangles": 46752,
+      "clips": [
+        "idle",
+        "react",
+        "celebrate",
+        "rest",
+        "evolve"
+      ]
+    }
+  ]
+}

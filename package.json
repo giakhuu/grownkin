@@ -19,6 +19,8 @@
     "typecheck": "npm run typecheck --workspace=grownkin-web",
     "build": "npm run build --workspace=grownkin-web && npm run build:backend",
     "test": "cd grownkin-backend && ./mvnw -B test",
+    "test:web": "npm run test --workspace=grownkin-web",
+    "test:web:e2e": "npm run test:e2e --workspace=grownkin-web",
     "check": "npm run lint && npm run typecheck && npm run build"
   }
 }

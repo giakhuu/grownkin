@@ -7,6 +7,8 @@ target/
 .kotlin/
 build/
 coverage/
+test-results/
+playwright-report/
 *.tsbuildinfo
 *.log
 .env
